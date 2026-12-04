@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTJ — Мои сообщения</title>
+<style>
+:root{--navy:#142B4A;--navy-light:#1d3b63;--orange:#FF8A00;--orange-dark:#e67800;--bg:#f4f5f7;--line:#e3e9ef;--muted:#758196;--sky:#eef8ff}*{box-sizing:border-box}body{margin:0;color:#182842;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif}a{text-decoration:none;color:inherit}button,input{font:inherit;cursor:pointer}header{height:70px;padding:0 24px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #0003}.logo{display:flex;align-items:center;gap:8px;color:#fff}.logo svg{width:35px;height:35px}.logo strong{font-size:28px}.logo strong span{color:var(--orange)}nav{display:flex;flex:1;justify-content:center}nav ul{display:flex;gap:30px;margin:0;padding:0;list-style:none}nav li{height:70px;display:flex;align-items:center}nav a{color:#fff;font-size:15px;white-space:nowrap}nav a:hover,nav a.active{color:var(--orange)}.header-actions{display:flex;align-items:center;gap:14px}.add{padding:10px 17px;border-radius:7px;background:var(--orange);color:#fff;font-size:14px;font-weight:700}.add:hover{background:var(--orange-dark)}.profile-wrap{position:relative}.profile-button{width:40px;height:40px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-weight:700}.profile-menu{display:none;position:absolute;right:0;top:50px;z-index:5;min-width:180px;padding:7px 0;border-radius:9px;background:#fff;box-shadow:0 8px 24px #0003}.profile-menu.open{display:flex;flex-direction:column}.profile-menu a{padding:9px 16px;font-size:14px}.profile-menu a:hover{background:#fff3e8;color:var(--orange-dark)}
+.page{max-width:1220px;min-height:calc(100vh - 270px);margin:auto;padding:28px 24px 60px}.breadcrumb{display:flex;gap:9px;margin-bottom:23px;color:#7c8798;font-size:14px}.breadcrumb a:hover{color:var(--orange)}.breadcrumb span{color:var(--orange-dark);font-weight:600}.heading{margin-bottom:24px}.heading h1{margin:0;color:var(--navy);font-size:30px}.heading p{margin:8px 0 0;color:var(--muted);font-size:14px}.messages-layout{display:grid;grid-template-columns:350px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:640px;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 7px 24px #183a5b0d}.dialogs{border-right:1px solid var(--line);background:#fbfdff}.dialogs-header{display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid var(--line)}.dialogs-header h2,.chat-header h2{margin:0;color:var(--navy);font-size:18px}.dialog-count{padding:5px 9px;border-radius:14px;background:#fff0dd;color:var(--orange-dark);font-size:11px;font-weight:700}.search{margin:14px 15px 8px}.search input{width:100%;height:39px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:0;font-size:13px}.search input:focus{border-color:var(--orange)}.dialog-list{height:calc(100% - 112px);overflow:auto}.dialog{display:flex;gap:11px;padding:15px 17px;border-left:3px solid transparent;border-bottom:1px solid #eef2f5;cursor:pointer}.dialog:hover,.dialog.active{border-left-color:var(--orange);background:#fff8f1}.dialog-photo{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;overflow:hidden;border-radius:10px;background:#e8f2f8;color:#4f83a2;font-size:20px}.dialog-photo img{width:100%;height:100%;object-fit:cover}.dialog-content{min-width:0;flex:1}.dialog-top{display:flex;justify-content:space-between;gap:8px}.dialog-top strong{overflow:hidden;color:var(--navy);font-size:13px;text-overflow:ellipsis;white-space:nowrap}.dialog-time{color:#9aa7b6;font-size:11px;white-space:nowrap}.dialog-car{margin:3px 0;color:var(--orange-dark);font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dialog-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.dialog-message{overflow:hidden;color:var(--muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}.unread{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--orange);color:#fff;font-size:10px;font-weight:700}.empty-dialogs{padding:65px 24px;color:var(--muted);text-align:center}.empty-dialogs-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 13px;border-radius:16px;background:#eaf5fd;color:#5a9ac2;font-size:25px}.empty-dialogs strong{display:block;color:var(--navy);font-size:14px}.empty-dialogs p{margin:7px 0;line-height:1.5;font-size:12px}
+.chat{display:flex;min-width:0;min-height:0;flex-direction:column;background:#fff}.chat-empty{display:flex;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center}.chat-empty-inner{max-width:300px}.chat-empty-icon{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 17px;border-radius:23px;background:#fff0dd;color:var(--orange);font-size:34px}.chat-empty h2{margin:0 0 9px;color:var(--navy);font-size:21px}.chat-empty p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.chat-header{display:none;flex-shrink:0;align-items:center;justify-content:space-between;gap:15px;padding:16px 21px;border-bottom:1px solid var(--line)}.chat-person{display:flex;align-items:center;gap:10px}.chat-person .dialog-photo{flex:0 0 40px;width:40px;height:40px}.chat-car-link{color:var(--orange-dark);font-size:12px;font-weight:600}.car-link{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:7px;background:#fff6e9;color:#a8600d;font-size:11px}.car-link:hover{background:#ffe9ca}.chat-history{display:none;flex:1;min-height:0;padding:20px;overflow:auto;background:#f8fbfd}.bubble{max-width:70%;margin:7px 0;padding:10px 13px;border-radius:12px;background:#fff;color:#4d6178;font-size:13px;box-shadow:0 1px 4px #183a5b14}.bubble.mine{margin-left:auto;background:#fff0dd;color:#7c4c0b}.bubble-meta{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10px;color:#9aa7b6;justify-content:flex-start}.bubble.mine .bubble-meta{justify-content:flex-end}.msg-status.read{color:#3f9bea}.bubble.image img{max-width:220px;max-height:220px;border-radius:9px;cursor:zoom-in;display:block;object-fit:cover}.bubble.image{display:flex;gap:6px;flex-wrap:wrap;background:transparent;box-shadow:none;padding:0}.bubble.image.mine{margin-left:auto}.bubble.voice{display:flex;align-items:center;gap:8px}.bubble.voice audio{height:32px;max-width:220px}
+.chat-compose{display:none;align-items:center;gap:8px;padding:14px;border-top:1px solid var(--line);flex:0 0 auto}.chat-compose input{flex:1;min-width:0;height:42px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--sky);outline:0}.send{width:43px;height:42px;flex:0 0 43px;border:0;border-radius:8px;background:var(--orange);color:#fff;font-size:18px}.send:hover{background:var(--orange-dark)}.send:disabled{opacity:.6;cursor:default}.compose-icon-btn{width:40px;height:42px;flex:0 0 40px;border:0;border-radius:8px;background:#f1f5f8;color:#5a6b80;font-size:17px}.compose-icon-btn:hover{background:#e7edf2}
+.photo-preview-strip{display:none;flex-shrink:0;gap:8px;padding:10px 14px 0;flex-wrap:wrap;max-height:130px;overflow-y:auto}.photo-preview-strip.visible{display:flex}.photo-preview-item{position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:8px;overflow:hidden;background:#eef2f5}.photo-preview-item img{width:100%;height:100%;object-fit:cover}.photo-preview-item button{position:absolute;top:2px;right:2px;width:18px;height:18px;border:0;border-radius:50%;background:#0b1f3fcc;color:#fff;font-size:11px;line-height:16px;padding:0}
+.recording-indicator,.voice-preview{display:none;flex-shrink:0;align-items:center;gap:10px;padding:10px 16px;background:#fff6ec;border-top:1px solid var(--line)}.recording-indicator.visible,.voice-preview.visible{display:flex}.rec-dot{width:9px;height:9px;border-radius:50%;background:#e24b4b;animation:recPulse 1s infinite}@keyframes recPulse{0%,100%{opacity:1}50%{opacity:.3}}.recording-indicator button,.voice-preview button{border:0;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}#recordingCancelBtn,#voiceCancelBtn{background:#fff;border:1px solid var(--line);color:#5a6b80}#recordingStopBtn,#voiceSendBtn{background:var(--orange);color:#fff}.voice-preview audio{height:32px;flex:1}#recordingTimer{font-size:12px;color:#a8600d;font-weight:700;flex:1}
+.lightbox-overlay{display:none;position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;padding:30px;background:#000b}.lightbox-overlay.open{display:flex}.lightbox-overlay img{max-width:92vw;max-height:88vh;border-radius:8px}.lightbox-close{position:absolute;top:20px;right:25px;border:0;background:transparent;color:#fff;font-size:34px;cursor:pointer}
+.conn-status{display:none;padding:7px 16px;background:#fff3cd;color:#8a6d1a;font-size:12px;text-align:center;border-bottom:1px solid var(--line)}.conn-status.visible{display:block}
+footer{padding:48px 24px 0;background:var(--navy);color:#b9c5d9}.footer-top{display:grid;grid-template-columns:minmax(240px,1.5fr) repeat(3,minmax(150px,1fr));gap:42px;max-width:1220px;margin:0 auto;padding-bottom:38px;border-bottom:1px solid rgba(255,255,255,.12)}.footer-top .footer-col{min-width:0}.footer-top .footer-col h3{margin:0 0 17px;color:#fff;font-size:15px}.footer-top .footer-col ul{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}.footer-top .footer-col li a{display:block;color:#aab8d1;font-size:14px;line-height:1.35}.footer-top .footer-col li a:hover{color:var(--orange)}.footer-tagline{max-width:280px;margin:0;color:#9fb0cc;font-size:14px;line-height:1.6}.footer-creator-name{margin:0 0 4px;color:#fff;font-size:15px;font-weight:700}.footer-creator-role{margin:0;color:#9fb0cc;font-size:13px;line-height:1.5}.footer-bottom{max-width:1220px;margin:0 auto;padding:20px 0;color:#8695b3;font-size:13px;text-align:center}.footer-logo{display:inline-flex;margin-bottom:14px}
+@media(max-width:850px){nav ul{gap:15px}.messages-layout{grid-template-columns:300px 1fr}.footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
+@media(max-width:650px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 16px;gap:10px}nav{order:3;flex-basis:100%;overflow:auto;justify-content:flex-start}nav li{height:38px}.header-actions .add{display:none}.page{padding:20px 13px 45px}.messages-layout{display:block;height:auto;overflow:visible}.dialogs{min-height:420px;border-right:0}.chat{min-height:420px;height:560px;border-top:1px solid var(--line)}.footer-inner{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="Home.html"><svg viewBox="0 0 48 48" fill="none"><path d="M39 27.5 36.3 20c-.6-1.7-2.2-2.8-4-2.8H15.7c-1.8 0-3.4 1.1-4 2.8L9 27.5" stroke="#FF8A00" stroke-width="2.5" stroke-linecap="round"/><rect x="6" y="27" width="36" height="10" rx="4" stroke="#FF8A00" stroke-width="2.5"/><circle cx="14.5" cy="37" r="3" fill="#FF8A00"/><circle cx="33.5" cy="37" r="3" fill="#FF8A00"/><path d="M9 31.5h30" stroke="#FF8A00" stroke-width="2"/></svg><strong>Auto<span>TJ</span></strong></a><nav><ul><li><a href="Home.html">Главная</a></li><li><a href="Cotalog.html">Каталог</a></li><li><a href="Favorites.html">Избранное</a></li><li><a class="active" href="Messages.html">Сообщения</a></li><li><a href="About.html">О нас</a></li><li><a href="Contacts.html">Контакты</a></li></ul></nav><div class="header-actions"><a class="add" href="CreateListing.html">+ Подать объявление</a><div class="profile-wrap"><button class="profile-button" id="profileButton">A</button><div class="profile-menu" id="profileMenu"><a href="Profile.html">Мой профиль</a><a href="CreateListing.html">Подать объявление</a><a href="Login.html">Выйти</a></div></div></div></header>
+<main class="page"><div class="breadcrumb"><a href="Home.html">Главная</a><span>→</span><span>Мои сообщения</span></div><div class="heading"><h1>Мои сообщения</h1><p>Общайтесь с продавцами и покупателями по объявлениям AutoTJ.</p></div><section class="messages-layout"><aside class="dialogs"><div class="dialogs-header"><h2>Диалоги</h2><span class="dialog-count" id="dialogCount">0 диалогов</span></div><div class="search"><input type="search" placeholder="Поиск по сообщениям" id="searchInput"></div><div class="dialog-list" id="dialogList"><div class="empty-dialogs"><div class="empty-dialogs-icon">💬</div><strong>У вас пока нет сообщений</strong><p>Ваши переписки с продавцами и покупателями появятся здесь.</p></div></div></aside><section class="chat"><div class="conn-status" id="connStatus">Переподключение к серверу сообщений...</div><div class="chat-empty" id="chatEmpty"><div class="chat-empty-inner"><div class="chat-empty-icon">✉</div><h2>Выберите диалог</h2><p>Здесь появится история переписки. Начните общение из объявления об автомобиле.</p></div></div><div class="chat-header" id="chatHeader"><div class="chat-person"><div class="dialog-photo" id="chatPersonAvatar">A</div><div><h2 id="chatPersonName">Собеседник</h2><a class="chat-car-link" id="chatCarLink" href="CarDetails.html">Toyota Camry</a></div></div><a class="car-link" id="chatOpenCarLink" href="CarDetails.html">Открыть объявление ↗</a></div><div class="chat-history" id="chatHistory"></div>
+<div class="photo-preview-strip" id="photoPreviewStrip"></div>
+<div class="recording-indicator" id="recordingIndicator"><span class="rec-dot"></span><span id="recordingTimer">0:00</span><button type="button" id="recordingCancelBtn">✕ Отмена</button><button type="button" id="recordingStopBtn">⏹ Стоп</button></div>
+<div class="voice-preview" id="voicePreview"><audio id="voicePreviewPlayer" controls></audio><button type="button" id="voiceCancelBtn">✕ Отмена</button><button type="button" id="voiceSendBtn">➤ Отправить</button></div>
+<form class="chat-compose" id="messageForm">
+  <button type="button" class="compose-icon-btn" id="attachPhotoBtn" title="Прикрепить фото">📷</button>
+  <input type="file" id="photoFileInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+  <input id="messageInput" placeholder="Введите сообщение..." aria-label="Текст сообщения" autocomplete="off">
+  <button type="button" class="compose-icon-btn" id="recordBtn" title="Голосовое сообщение">🎤</button>
+  <button class="send" type="submit" aria-label="Отправить">➤</button>
+</form>
+</section></section></main>
+<div class="lightbox-overlay" id="lightboxOverlay"><button class="lightbox-close" id="lightboxClose">×</button><img id="lightboxImage" alt="Фотография в полном размере"></div>
+<footer><div class="footer-top"><div class="footer-col"><a href="Home.html" class="logo footer-logo"><strong>Auto<span>TJ</span></strong></a><p class="footer-tagline">Покупайте и продавайте автомобили быстро, безопасно и выгодно!</p></div><div class="footer-col"><h3>Навигация</h3><ul><li><a href="Home.html">Главная</a></li><li><a href="Cotalog.html">Каталог автомобилей</a></li><li><a href="Favorites.html">Избранное</a></li><li><a href="CreateListing.html">Подать объявление</a></li></ul></div><div class="footer-col"><h3>Помощь</h3><ul><li><a href="#">Частые вопросы</a></li><li><a href="Rules.html">Правила сайта</a></li><li><a href="Privacy.html">Политика конфиденциальности</a></li><li><a href="Messages.html">Сообщения</a></li></ul></div><div class="footer-col"><h3>Создатель проекта</h3><p class="footer-creator-name">Обидов Мирзонурулло</p><p class="footer-creator-role">Создатель и разработчик AutoTj</p></div></div><div class="footer-bottom">© 2026 AutoTJ. Все права защищены.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@11.0.0/dist/browser/signalr.min.js"></script>
+<script type="module">
+// @ts-nocheck
+const profileButton=document.getElementById('profileButton'),profileMenu=document.getElementById('profileMenu');profileButton.onclick=()=>profileMenu.classList.toggle('open');document.addEventListener('click',event=>{if(!event.target.closest('.profile-wrap'))profileMenu.classList.remove('open')});
+
+const token=localStorage.getItem('autotj_token');
+const currentUser=JSON.parse(localStorage.getItem('autotj_user')||'null');
+if(!token||!currentUser){window.location.href='Login.html'}
+const myId=currentUser.userId;
+
+const API_ORIGIN='http://localhost:5252';
+const API_BASE=`${API_ORIGIN}/api`;
+
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])}
+function resolveUrl(url){if(!url)return null;return /^https?:\/\//i.test(url)?url:`${API_ORIGIN}${url}`}
+function formatTime(iso){const d=new Date(iso);return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function formatDialogTime(iso){
+  const d=new Date(iso),now=new Date();
+  const sameDay=d.toDateString()===now.toDateString();
+  return sameDay?formatTime(iso):d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+}
+
+const dialogList=document.getElementById('dialogList');
+const dialogCount=document.getElementById('dialogCount');
+const chatEmpty=document.getElementById('chatEmpty');
+const chatHeader=document.getElementById('chatHeader');
+const chatHistory=document.getElementById('chatHistory');
+const messageForm=document.getElementById('messageForm');
+const messageInput=document.getElementById('messageInput');
+const connStatus=document.getElementById('connStatus');
+
+let conversations=[];
+let activeConversation=null; // { carId, otherUserId }
+
+// ---------- Диалоги ----------
+
+async function loadConversations(){
+  try{
+    const response=await fetch(`${API_BASE}/messages/conversations`,{headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok)return;
+    conversations=await response.json();
+    renderDialogs();
+  }catch{
+    // Бэкенд недоступен — список диалогов просто не обновится на этот раз.
+  }
+}
+
+function dialogKey(carId,otherUserId){return `${carId}:${otherUserId}`}
+
+function renderDialogs(){
+  dialogCount.textContent=`${conversations.length} ${conversations.length===1?'диалог':'диалогов'}`;
+  if(!conversations.length){
+    dialogList.innerHTML=`<div class="empty-dialogs"><div class="empty-dialogs-icon">💬</div><strong>У вас пока нет сообщений</strong><p>Ваши переписки с продавцами и покупателями появятся здесь.</p></div>`;
+    return;
+  }
+  dialogList.innerHTML=conversations.map(conversation=>{
+    const isActive=activeConversation&&activeConversation.carId===conversation.carId&&activeConversation.otherUserId===conversation.otherUserId;
+    const photo=resolveUrl(conversation.carPhotoUrl);
+    const avatar=resolveUrl(conversation.otherUserAvatarUrl);
+    const photoHtml=avatar?`<img src="${escapeHtml(avatar)}" alt="">`:(photo?`<img src="${escapeHtml(photo)}" alt="">`:'💬');
+    const last=conversation.lastMessage;
+    const preview=last?previewText(last):'Новое сообщение';
+    return `<div class="dialog${isActive?' active':''}" data-car-id="${escapeHtml(conversation.carId)}" data-other-user-id="${escapeHtml(conversation.otherUserId)}">
+      <div class="dialog-photo">${photoHtml}</div>
+      <div class="dialog-content">
+        <div class="dialog-top"><strong>${escapeHtml(conversation.otherUserName)}</strong><span class="dialog-time">${last?formatDialogTime(last.sentAt):''}</span></div>
+        <div class="dialog-car">${escapeHtml(conversation.carTitle)}</div>
+        <div class="dialog-bottom"><span class="dialog-message">${escapeHtml(preview)}</span>${conversation.unreadCount?`<span class="unread">${conversation.unreadCount}</span>`:''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  dialogList.querySelectorAll('.dialog').forEach(element=>{
+    element.addEventListener('click',()=>openConversation(element.dataset.carId,element.dataset.otherUserId));
+  });
+}
+
+function previewText(message){
+  if(message.type==='Image')return '📷 Фотография';
+  if(message.type==='Voice')return '🎤 Голосовое сообщение';
+  return message.text||'Новое сообщение';
+}
+
+document.getElementById('searchInput').oninput=event=>{
+  const query=event.target.value.toLowerCase();
+  dialogList.querySelectorAll('.dialog').forEach(item=>{item.style.display=item.textContent.toLowerCase().includes(query)?'flex':'none'});
+};
+
+// ---------- Переписка ----------
+
+async function openConversation(carId,otherUserId){
+  activeConversation={carId,otherUserId};
+  resetComposeState();
+
+  chatEmpty.style.display='none';
+  chatHeader.style.display='flex';
+  chatHistory.style.display='block';
+  messageForm.style.display='flex';
+
+  const conversation=conversations.find(c=>c.carId===carId&&c.otherUserId===otherUserId);
+  if(conversation){
+    document.getElementById('chatPersonName').textContent=conversation.otherUserName;
+    document.getElementById('chatCarLink').textContent=conversation.carTitle;
+    document.getElementById('chatCarLink').href=`CarDetails.html?id=${encodeURIComponent(carId)}`;
+    document.getElementById('chatOpenCarLink').href=`CarDetails.html?id=${encodeURIComponent(carId)}`;
+    const avatarEl=document.getElementById('chatPersonAvatar');
+    const avatarUrl=resolveUrl(conversation.otherUserAvatarUrl);
+    avatarEl.innerHTML=avatarUrl?`<img src="${escapeHtml(avatarUrl)}" alt="">`:escapeHtml(conversation.otherUserName.charAt(0).toUpperCase()||'A');
+  }
+
+  renderDialogs();
+  await loadMessages();
+}
+
+async function loadMessages(){
+  if(!activeConversation)return;
+  const {carId,otherUserId}=activeConversation;
+  try{
+    const response=await fetch(`${API_BASE}/messages/conversations/${encodeURIComponent(carId)}/${encodeURIComponent(otherUserId)}`,{headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok)return;
+    const messages=await response.json();
+    renderMessages(messages);
+    // Сообщения в этом диалоге только что были отмечены прочитанными на сервере —
+    // обновим список диалогов, чтобы счётчик непрочитанных сразу пропал.
+    await loadConversations();
+  }catch{}
+}
+
+function statusLabel(message){
+  if(message.senderId!==myId)return '';
+  if(message.status==='Read')return '<span class="msg-status read">✓✓ Прочитано</span>';
+  if(message.status==='Delivered')return '<span class="msg-status">✓✓ Доставлено</span>';
+  return '<span class="msg-status">✓ Отправлено</span>';
+}
+
+function bubbleHtml(message){
+  const mine=message.senderId===myId;
+  if(message.type==='Image'){
+    const images=message.attachmentUrls.map(url=>`<img src="${escapeHtml(resolveUrl(url))}" alt="Фотография" data-full="${escapeHtml(resolveUrl(url))}">`).join('');
+    // Фото могло быть отправлено с подписью (одним сообщением) — показываем
+    // текст как обычный текстовый пузырь над фотографиями.
+    const captionHtml=message.text?`<div class="bubble${mine?' mine':''}">${escapeHtml(message.text)}</div>`:'';
+    return `${captionHtml}<div class="bubble image${mine?' mine':''}">${images}<div class="bubble-meta">${formatTime(message.sentAt)} ${statusLabel(message)}</div></div>`;
+  }
+  if(message.type==='Voice'){
+    const url=resolveUrl(message.attachmentUrls[0]);
+    return `<div class="bubble voice${mine?' mine':''}"><audio src="${escapeHtml(url)}" controls></audio></div><div class="bubble-meta" style="${mine?'justify-content:flex-end':''}">${formatTime(message.sentAt)} ${statusLabel(message)}</div>`;
+  }
+  return `<div class="bubble${mine?' mine':''}">${escapeHtml(message.text)}<div class="bubble-meta">${formatTime(message.sentAt)} ${statusLabel(message)}</div></div>`;
+}
+
+function renderMessages(messages){
+  chatHistory.innerHTML=messages.map(bubbleHtml).join('');
+  chatHistory.querySelectorAll('img[data-full]').forEach(img=>{
+    img.addEventListener('click',()=>openLightbox(img.dataset.full));
+  });
+  chatHistory.scrollTop=chatHistory.scrollHeight;
+}
+
+function appendMessageIfActive(message){
+  if(!activeConversation)return false;
+  const otherUserId=message.senderId===myId?message.receiverId:message.senderId;
+  if(message.carId!==activeConversation.carId||otherUserId!==activeConversation.otherUserId)return false;
+  const wrapper=document.createElement('div');
+  wrapper.innerHTML=bubbleHtml(message);
+  while(wrapper.firstChild){
+    const node=wrapper.firstChild;
+    chatHistory.append(node);
+    if(node.nodeType===1)node.querySelectorAll?.('img[data-full]').forEach(img=>img.addEventListener('click',()=>openLightbox(img.dataset.full)));
+  }
+  chatHistory.scrollTop=chatHistory.scrollHeight;
+  return true;
+}
+
+// ---------- Лайтбокс ----------
+
+const lightboxOverlay=document.getElementById('lightboxOverlay');
+function openLightbox(url){document.getElementById('lightboxImage').src=url;lightboxOverlay.classList.add('open')}
+document.getElementById('lightboxClose').onclick=()=>lightboxOverlay.classList.remove('open');
+lightboxOverlay.addEventListener('click',event=>{if(event.target===lightboxOverlay)lightboxOverlay.classList.remove('open')});
+
+// ---------- Отправка текста ----------
+
+async function sendMessage(payload){
+  const response=await fetch(`${API_BASE}/messages`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+    body:JSON.stringify(payload)
+  });
+  const result=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(result?.message||'Не удалось отправить сообщение.');
+  return result;
+}
+
+messageForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(!activeConversation)return;
+  const text=messageInput.value.trim();
+  const hasPhotos=pendingPhotos.length>0;
+  if(!text&&!hasPhotos)return;
+
+  const sendBtn=messageForm.querySelector('.send');
+  sendBtn.disabled=true;
+  try{
+    let message;
+    if(hasPhotos){
+      // Фото и текст отправляются одним сообщением: сначала загружаем файлы,
+      // затем создаём Image-сообщение с необязательной подписью.
+      const urls=await uploadPendingPhotos();
+      message=await sendMessage({carId:activeConversation.carId,receiverId:activeConversation.otherUserId,type:'Image',text,attachmentUrls:urls});
+      pendingPhotos=[];
+      renderPhotoPreview();
+    }else{
+      message=await sendMessage({carId:activeConversation.carId,receiverId:activeConversation.otherUserId,type:'Text',text});
+    }
+    messageInput.value='';
+    appendMessageIfActive(message);
+    await loadConversations();
+  }catch(error){
+    alert(error.message||'Не удалось отправить сообщение.');
+  }finally{
+    sendBtn.disabled=false;
+  }
+};
+
+// ---------- Фотографии ----------
+
+const photoFileInput=document.getElementById('photoFileInput');
+const photoPreviewStrip=document.getElementById('photoPreviewStrip');
+const MAX_CHAT_PHOTOS=5;
+const MAX_PHOTO_SIZE=10*1024*1024;
+const ALLOWED_PHOTO_TYPES=['image/jpeg','image/png','image/webp'];
+let pendingPhotos=[];
+
+document.getElementById('attachPhotoBtn').onclick=()=>photoFileInput.click();
+
+photoFileInput.onchange=()=>{
+  const rejected=[];
+  for(const file of [...photoFileInput.files]){
+    if(pendingPhotos.length>=MAX_CHAT_PHOTOS){rejected.push(`Можно отправить не более ${MAX_CHAT_PHOTOS} фотографий за раз.`);break}
+    if(!ALLOWED_PHOTO_TYPES.includes(file.type)){rejected.push(`«${file.name}»: недопустимый формат.`);continue}
+    if(file.size>MAX_PHOTO_SIZE){rejected.push(`«${file.name}»: превышает 10 МБ.`);continue}
+    pendingPhotos.push(file);
+  }
+  photoFileInput.value='';
+  if(rejected.length)alert(rejected.join(' '));
+  renderPhotoPreview();
+};
+
+function renderPhotoPreview(){
+  const visible=pendingPhotos.length>0;
+  photoPreviewStrip.classList.toggle('visible',visible);
+  photoPreviewStrip.innerHTML=pendingPhotos.map((file,index)=>
+    `<div class="photo-preview-item"><img src="${URL.createObjectURL(file)}" alt=""><button type="button" data-index="${index}" aria-label="Удалить фото" title="Удалить фото">×</button></div>`
+  ).join('');
+  photoPreviewStrip.querySelectorAll('button').forEach(button=>{
+    button.onclick=()=>{pendingPhotos.splice(Number(button.dataset.index),1);renderPhotoPreview()};
+  });
+}
+
+async function uploadPendingPhotos(){
+  const formData=new FormData();
+  formData.append('kind','image');
+  pendingPhotos.forEach(file=>formData.append('files',file));
+  const uploadResponse=await fetch(`${API_BASE}/messages/attachments`,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:formData});
+  const uploadResult=await uploadResponse.json().catch(()=>null);
+  if(!uploadResponse.ok)throw new Error(uploadResult?.message||'Не удалось загрузить фотографии.');
+  return uploadResult.urls;
+}
+
+// ---------- Голосовые сообщения ----------
+
+const recordingIndicator=document.getElementById('recordingIndicator');
+const voicePreview=document.getElementById('voicePreview');
+const voicePreviewPlayer=document.getElementById('voicePreviewPlayer');
+const recordingTimerEl=document.getElementById('recordingTimer');
+let mediaRecorder=null;
+let recordedChunks=[];
+let recordedBlob=null;
+let recordingTimerInterval=null;
+let recordingSeconds=0;
+
+function resetComposeState(){
+  pendingPhotos=[];renderPhotoPreview();
+  if(mediaRecorder&&mediaRecorder.state!=='inactive'){
+    // Переключили диалог во время записи — останавливаем и отпускаем микрофон,
+    // а не оставляем запись висеть в фоне.
+    mediaRecorder.onstop=()=>{mediaRecorder.stream?.getTracks?.().forEach(track=>track.stop())};
+    mediaRecorder.stop();
+  }
+  stopRecordingUi();
+  recordedBlob=null;
+  voicePreview.classList.remove('visible');
+}
+
+function formatSeconds(total){
+  const m=Math.floor(total/60),s=total%60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function stopRecordingUi(){
+  recordingIndicator.classList.remove('visible');
+  if(recordingTimerInterval){clearInterval(recordingTimerInterval);recordingTimerInterval=null}
+  recordingSeconds=0;
+}
+
+document.getElementById('recordBtn').onclick=async()=>{
+  if(!activeConversation)return;
+  if(!navigator.mediaDevices?.getUserMedia){
+    alert('Запись голосовых сообщений не поддерживается этим браузером.');
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recordedChunks=[];
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=event=>{if(event.data.size>0)recordedChunks.push(event.data)};
+    mediaRecorder.onstop=()=>{
+      stream.getTracks().forEach(track=>track.stop());
+      recordedBlob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+      voicePreviewPlayer.src=URL.createObjectURL(recordedBlob);
+      stopRecordingUi();
+      voicePreview.classList.add('visible');
+    };
+    mediaRecorder.start();
+    recordingIndicator.classList.add('visible');
+    recordingSeconds=0;
+    recordingTimerEl.textContent=formatSeconds(0);
+    recordingTimerInterval=setInterval(()=>{
+      recordingSeconds+=1;
+      recordingTimerEl.textContent=formatSeconds(recordingSeconds);
+    },1000);
+  }catch(error){
+    alert('Не удалось получить доступ к микрофону. Разрешите доступ в настройках браузера.');
+  }
+};
+
+document.getElementById('recordingStopBtn').onclick=()=>{
+  if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+};
+
+document.getElementById('recordingCancelBtn').onclick=()=>{
+  if(mediaRecorder&&mediaRecorder.state!=='inactive'){
+    mediaRecorder.onstop=()=>{mediaRecorder.stream?.getTracks?.().forEach(track=>track.stop())};
+    mediaRecorder.stop();
+  }
+  stopRecordingUi();
+};
+
+document.getElementById('voiceCancelBtn').onclick=()=>{
+  recordedBlob=null;
+  voicePreview.classList.remove('visible');
+};
+
+document.getElementById('voiceSendBtn').onclick=async()=>{
+  if(!activeConversation||!recordedBlob)return;
+  const sendBtn=document.getElementById('voiceSendBtn');
+  sendBtn.disabled=true;
+  try{
+    const extension=recordedBlob.type.includes('ogg')?'ogg':'webm';
+    const formData=new FormData();
+    formData.append('kind','voice');
+    formData.append('files',recordedBlob,`voice.${extension}`);
+    const uploadResponse=await fetch(`${API_BASE}/messages/attachments`,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:formData});
+    const uploadResult=await uploadResponse.json().catch(()=>null);
+    if(!uploadResponse.ok)throw new Error(uploadResult?.message||'Не удалось загрузить голосовое сообщение.');
+    const message=await sendMessage({carId:activeConversation.carId,receiverId:activeConversation.otherUserId,type:'Voice',attachmentUrls:uploadResult.urls});
+    appendMessageIfActive(message);
+    await loadConversations();
+    recordedBlob=null;
+    voicePreview.classList.remove('visible');
+  }catch(error){
+    alert(error.message||'Не удалось отправить голосовое сообщение.');
+  }finally{
+    sendBtn.disabled=false;
+  }
+};
+
+// ---------- SignalR: обновления в реальном времени ----------
+
+const connection=new signalR.HubConnectionBuilder()
+  .withUrl(`${API_ORIGIN}/hubs/chat`,{accessTokenFactory:()=>token})
+  .withAutomaticReconnect()
+  .build();
+
+connection.onreconnecting(()=>connStatus.classList.add('visible'));
+connection.onreconnected(()=>{connStatus.classList.remove('visible');loadConversations();if(activeConversation)loadMessages()});
+connection.onclose(()=>connStatus.classList.add('visible'));
+
+// На любой push-сигнал просто обновляем данные с сервера: для входящего сообщения
+// в открытом диалоге повторный GET одновременно и отрисует его, и пометит прочитанным
+// (отправителю тут же уйдёт живое уведомление о прочтении) — локальный append здесь
+// только добавил бы сложность без выигрыша в задержке.
+connection.on('ReceiveMessage',()=>{loadConversations();if(activeConversation)loadMessages()});
+connection.on('MessageSent',()=>{loadConversations();if(activeConversation)loadMessages()});
+connection.on('MessagesDelivered',()=>{loadConversations();if(activeConversation)loadMessages()});
+connection.on('MessagesRead',()=>{loadConversations();if(activeConversation)loadMessages()});
+
+connection.start().catch(()=>connStatus.classList.add('visible'));
+
+// ---------- Инициализация ----------
+
+(async()=>{
+  await loadConversations();
+
+  const params=new URLSearchParams(window.location.search);
+  const carId=params.get('carId');
+  const userId=params.get('userId');
+  if(carId&&userId){
+    if(!conversations.some(c=>c.carId===carId&&c.otherUserId===userId)){
+      // Диалога с этим собеседником по этому объявлению ещё нет (это будет первое
+      // сообщение) — подтягиваем название объявления и имя продавца из публичной
+      // карточки авто, чтобы шапка чата не показывала пустую заглушку.
+      let carTitle='Автомобиль',carPhotoUrl=null,otherUserName='Пользователь AutoTJ';
+      try{
+        const carResponse=await fetch(`${API_BASE}/cars/${encodeURIComponent(carId)}`);
+        if(carResponse.ok){
+          const car=await carResponse.json();
+          carTitle=[car.brand,car.model].filter(Boolean).join(' ')||carTitle;
+          carPhotoUrl=Array.isArray(car.imageUrls)?car.imageUrls[0]:null;
+          if(car.userId===userId&&car.sellerName)otherUserName=car.sellerName;
+        }
+      }catch{}
+      conversations=[{
+        carId,otherUserId:userId,
+        carTitle,carPhotoUrl,
+        otherUserName,otherUserAvatarUrl:null,
+        lastMessage:null,unreadCount:0
+      },...conversations];
+      renderDialogs();
+    }
+    openConversation(carId,userId);
+  }
+})();
+</script>
+</body>
+</html>

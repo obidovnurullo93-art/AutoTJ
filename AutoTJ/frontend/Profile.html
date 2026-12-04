@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTJ — Личный кабинет</title>
+<style>
+:root{--navy:#0b1f3f;--navy2:#122a52;--orange:#ff7a1a;--orange-dark:#e8690d;--bg:#f4f6f9;--line:#e4e9ef;--muted:#758196;--green:#258152;--yellow:#a66a13;--red:#bd4d46}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182842;font-family:"Segoe UI",Arial,sans-serif}a{text-decoration:none;color:inherit}button,input{font:inherit;cursor:pointer}header{height:70px;padding:0 24px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #0003}.logo{display:flex;align-items:center;gap:8px;color:#fff}.logo svg{width:35px;height:35px}.logo strong{font-size:28px}.logo strong span{color:var(--orange)}nav{flex:1;display:flex;justify-content:center}nav ul{display:flex;gap:29px;list-style:none;padding:0;margin:0}nav li{height:70px;display:flex;align-items:center}nav a{color:#fff;font-size:15px;white-space:nowrap}nav a:hover,nav a.active{color:var(--orange)}.header-actions{display:flex;align-items:center;gap:14px}.add{padding:10px 17px;border-radius:7px;background:var(--orange);color:#fff;font-size:14px;font-weight:700}.add:hover{background:var(--orange-dark)}.profile-menu-wrap{position:relative}.profile-button{width:40px;height:40px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-weight:700}.profile-menu{display:none;position:absolute;right:0;top:50px;z-index:5;min-width:180px;padding:7px 0;border-radius:9px;background:#fff;box-shadow:0 8px 24px #0003}.profile-menu.open{display:flex;flex-direction:column}.profile-menu a{padding:9px 16px;font-size:14px}.profile-menu a:hover{background:#fff3e8;color:var(--orange-dark)}
+.page{max-width:1220px;margin:auto;padding:28px 24px 60px}.breadcrumb{display:flex;gap:9px;margin-bottom:23px;color:#7c8798;font-size:14px}.breadcrumb a:hover{color:var(--orange)}.breadcrumb span:last-child{color:var(--orange-dark);font-weight:600}.heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:24px}.heading h1{margin:0;color:var(--navy);font-size:30px}.heading p{margin:7px 0 0;color:var(--muted);font-size:14px}.logout{padding:10px 15px;border:1px solid #f1bbb3;border-radius:7px;background:#fff;color:var(--red);font-weight:600}.logout:hover{background:#fff5f3}.grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;align-items:start}.card{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 6px 20px #183a5b0d}.user-card{padding:25px;text-align:center}.avatar{display:grid;place-items:center;width:92px;height:92px;margin:0 auto 15px;border-radius:50%;background:linear-gradient(135deg,#d9efff,#fff0e5);color:var(--navy);font-size:32px;font-weight:800}.user-card h2{margin:0;color:var(--navy);font-size:21px}.user-role{margin:5px 0 20px;color:var(--muted);font-size:13px}.user-data{padding-top:17px;border-top:1px solid var(--line);text-align:left}.user-data div{display:flex;gap:10px;margin:13px 0;font-size:13px}.user-data b{min-width:73px;color:#8490a0;font-weight:500}.user-data span{overflow-wrap:anywhere;color:#33445e}.member{margin:20px -4px 0;padding:10px;border-radius:8px;background:#f6f9fc;color:#8490a0;font-size:12px}
+.side-nav{display:flex;flex:initial;flex-direction:column;justify-content:flex-start;align-items:stretch;margin-top:15px;padding:8px}.side-nav a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:8px;color:#586a81;font-size:14px}.side-nav a:hover,.side-nav a.active{background:#fff3e8;color:var(--orange-dark);font-weight:600}
+.main-content{min-width:0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}.stat{padding:17px 15px;border:1px solid var(--line);border-radius:12px;background:#fff}.stat strong{display:block;color:var(--navy);font-size:23px}.stat span{color:var(--muted);font-size:12px}.stat.published strong{color:var(--green)}.stat.moderation strong{color:var(--yellow)}.stat.sold strong{color:#4b78b1}.section{padding:23px;margin-bottom:20px;overflow:hidden}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.section h2{margin:0;color:var(--navy);font-size:20px}.section-head a{color:var(--orange-dark);font-size:13px;font-weight:600}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:14px;border-bottom:1px solid var(--line)}.tab{padding:8px 13px;border:1px solid var(--line);border-radius:20px;background:#fff;color:#68788c;font-size:13px;white-space:nowrap}.tab.active,.tab:hover{border-color:var(--orange);background:#fff3e8;color:var(--orange-dark)}.listing-empty{padding:32px 15px;border:1px dashed #cbd9e5;border-radius:10px;background:#fafeff;text-align:center}.listing-empty .empty-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:13px;background:#eaf5fd;font-size:24px}.listing-empty strong{display:block;color:var(--navy);font-size:15px}.listing-empty p{margin:6px 0 16px;color:var(--muted);font-size:13px}.primary{display:inline-block;padding:10px 15px;border-radius:7px;background:var(--orange);color:#fff;font-size:13px;font-weight:700}.primary:hover{background:var(--orange-dark)}.favorites{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.favorite-empty{grid-column:1/-1;padding:20px;border-radius:9px;background:#f7f9fb;color:var(--muted);font-size:13px;text-align:center}.message-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}.message-row:last-child{border-bottom:0}.message-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#e8f3fb;color:#3879a7;font-weight:700}.message-content{min-width:0;flex:1}.message-content strong{display:block;font-size:14px}.message-content span{display:block;margin-top:3px;overflow:hidden;color:var(--muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}.message-time{color:#9aa7b6;font-size:11px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:13px}.setting{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--line);border-radius:9px;color:#52647a;font-size:13px}.setting button{border:0;background:none;color:var(--orange-dark);font-size:12px;font-weight:700}.setting button:hover{text-decoration:underline}footer{padding:50px 24px 0;background:var(--navy);color:#aab8d1}.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;max-width:1220px;margin:0 auto;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.12)}.footer-logo{display:inline-flex;margin-bottom:14px}.footer-top .footer-col h3{margin:0 0 18px;color:#fff;font-size:15px}.footer-top .footer-col ul{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}.footer-top .footer-col li a{color:#aab8d1;font-size:14px}.footer-top .footer-col li a:hover{color:var(--orange)}.footer-tagline{max-width:280px;margin:0;color:#9fb0cc;font-size:14px;line-height:1.6}.footer-creator-name{margin:0 0 4px;color:#fff;font-size:15px;font-weight:700}.footer-creator-role{margin:0;color:#9fb0cc;font-size:13px}.footer-bottom{max-width:1220px;margin:auto;padding:20px 0;color:#8695b3;font-size:13px;text-align:center}
+@media(max-width:900px){nav ul{gap:15px}.grid{grid-template-columns:1fr}.user-card{text-align:left}.avatar{margin:0 0 15px}.user-data{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
+@media(max-width:650px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 16px;gap:10px}nav{order:3;flex-basis:100%;overflow:auto;justify-content:flex-start}nav li{height:38px}.header-actions .add{display:none}.page{padding:20px 13px 42px}.heading{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.user-data{display:block}.settings{grid-template-columns:1fr}.section{padding:18px}.footer-top{grid-template-columns:1fr}}
+.dashboard-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px}.dashboard-sections .section{height:100%;margin-bottom:0}.listing-empty{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center}.favorites{grid-template-columns:1fr}.favorite-empty{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px dashed #d7e1ea;border-radius:12px;background:linear-gradient(145deg,#fbfdff,#f4f8fc);color:var(--muted)}.favorite-empty:before{content:'♡';display:grid;place-items:center;width:52px;height:52px;margin-bottom:12px;border-radius:16px;background:#fff0e5;color:var(--orange);font-size:28px}@media(max-width:900px){.dashboard-sections{grid-template-columns:1fr}.dashboard-sections .section{margin-bottom:0}}
+.stat.views strong{color:#3879a7}
+.avatar{overflow:hidden;position:relative}.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-actions{display:flex;justify-content:center;gap:8px;margin:0 0 15px;flex-wrap:wrap}
+.avatar-btn{padding:7px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#52647a;font-size:12px;font-weight:600}
+.avatar-btn:hover{border-color:var(--orange);color:var(--orange-dark)}
+.avatar-btn.danger{border-color:#f1bbb3;color:var(--red)}
+.avatar-btn.danger:hover{background:#fff5f3}
+.edit-profile-btn{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0;padding:8px 14px;border:1px solid var(--orange);border-radius:7px;background:#fff;color:var(--orange-dark);font-size:13px;font-weight:700}
+.edit-profile-btn:hover{background:#fff3e8}
+.edit-form{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);text-align:left}
+.edit-field{display:block;margin-bottom:12px}
+.edit-field span{display:block;margin-bottom:5px;color:#52647a;font-size:12px;font-weight:600}
+.edit-field input{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:#f6f9fc;color:#182842;outline:none}
+.edit-field input:focus{border-color:var(--orange);background:#fff}
+.edit-actions{display:flex;gap:8px;margin-top:6px}
+.edit-actions .save-btn{flex:1;padding:10px;border:0;border-radius:7px;background:var(--orange);color:#fff;font-weight:700}
+.edit-actions .save-btn:hover{background:var(--orange-dark)}
+.edit-actions .save-btn:disabled{opacity:.6;cursor:default}
+.edit-actions .cancel-btn{padding:10px 14px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#52647a;font-weight:600}
+.edit-actions .cancel-btn:hover{border-color:#c7d2dd}
+.form-message{margin-top:10px;font-size:12px;min-height:16px}
+.form-message.success{color:var(--green)}
+.form-message.error{color:var(--red)}
+.listing-views{color:#8490a0}
+.message-row-link{display:flex;align-items:center;gap:13px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.edit-link{margin-left:10px;color:var(--orange-dark);font-size:12px;font-weight:700;white-space:nowrap}
+.edit-link:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header><a class="logo" href="Home.html"><svg viewBox="0 0 48 48" fill="none"><path d="M39 27.5 36.3 20c-.6-1.7-2.2-2.8-4-2.8H15.7c-1.8 0-3.4 1.1-4 2.8L9 27.5" stroke="#ff7a1a" stroke-width="2.5" stroke-linecap="round"/><rect x="6" y="27" width="36" height="10" rx="4" stroke="#ff7a1a" stroke-width="2.5"/><circle cx="14.5" cy="37" r="3" fill="#ff7a1a"/><circle cx="33.5" cy="37" r="3" fill="#ff7a1a"/><path d="M9 31.5h30" stroke="#ff7a1a" stroke-width="2"/></svg><strong>Auto<span>TJ</span></strong></a><nav><ul><li><a href="Home.html">Главная</a></li><li><a href="Cotalog.html">Каталог</a></li><li><a href="Favorites.html">♡ Избранное</a></li><li><a href="Messages.html">Сообщения</a></li><li><a href="About.html">О нас</a></li><li><a href="Contacts.html">Контакты</a></li></ul></nav><div class="header-actions"><a class="add" href="CreateListing.html">+ Подать объявление</a><div class="profile-menu-wrap"><button class="profile-button" id="profileButton">A</button><div class="profile-menu" id="profileMenu"><a href="Profile.html">Мой профиль</a><a href="CreateListing.html">Подать объявление</a><a href="Login.html">Выйти</a></div></div></div></header>
+<main class="page"><div class="breadcrumb"><a href="Home.html">Главная</a><span>→</span><span>Личный кабинет</span></div><div class="heading"><div><h1>Личный кабинет</h1><p>Управляйте профилем, объявлениями и сохранёнными автомобилями.</p></div><button class="logout" id="logoutButton">Выйти из аккаунта</button></div>
+<div class="grid"><aside><section class="card user-card">
+  <div class="avatar" id="avatar">A</div>
+  <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+  <div class="avatar-actions">
+    <button type="button" class="avatar-btn" id="avatarUploadBtn">Загрузить фото</button>
+    <button type="button" class="avatar-btn danger" id="avatarRemoveBtn" style="display:none">Удалить фото</button>
+  </div>
+  <h2 id="fullName">Имя Фамилия</h2>
+  <p class="user-role">Пользователь AutoTJ</p>
+  <div class="user-data" id="profileView"><div><b>Email</b><span id="email">email@example.com</span></div><div><b>Телефон</b><span id="phone">+992 00 000 00 00</span></div></div>
+  <button type="button" class="edit-profile-btn" id="editProfileBtn">✎ Изменить профиль</button>
+  <form class="edit-form" id="editProfileForm" style="display:none">
+    <label class="edit-field"><span>Имя</span><input type="text" id="editFirstName" maxlength="50" required></label>
+    <label class="edit-field"><span>Фамилия</span><input type="text" id="editLastName" maxlength="50" required></label>
+    <label class="edit-field"><span>Телефон</span><input type="tel" id="editPhone" placeholder="+992 00 000 00 00" required></label>
+    <div class="edit-actions"><button type="submit" class="save-btn">Сохранить изменения</button><button type="button" class="cancel-btn" id="cancelEditBtn">Отмена</button></div>
+    <div class="form-message" id="profileFormMessage" role="status" aria-live="polite"></div>
+  </form>
+  <div class="member">На сайте с <strong id="registrationDate">2026 года</strong></div>
+</section><nav class="card side-nav"><a class="active" href="#listings">▣ Мои объявления</a><a href="Favorites.html">♡ Избранное</a><a href="Messages.html">▱ Мои сообщения</a><a href="#settings">⚙ Настройки профиля</a></nav></aside>
+<section class="main-content"><div class="stats"><div class="stat published"><strong>0</strong><span>Опубликовано</span></div><div class="stat moderation"><strong>0</strong><span>На модерации</span></div><div class="stat"><strong>0</strong><span>Отклонено</span></div><div class="stat sold"><strong>0</strong><span>Продано</span></div><div class="stat views"><strong id="totalViews">0</strong><span>Просмотров</span></div></div>
+<div class="dashboard-sections"><section class="card section" id="listings"><div class="section-head"><h2>Мои объявления</h2><a href="CreateListing.html">+ Добавить объявление</a></div><div class="tabs"><button class="tab active">Опубликованные (0)</button><button class="tab">На модерации (0)</button><button class="tab">Отклонённые (0)</button><button class="tab">Проданные (0)</button></div><div id="myListingsList"><div class="listing-empty"><div class="empty-icon">🚘</div><strong>У вас пока нет объявлений</strong><p>Добавьте автомобиль, чтобы начать продавать его на AutoTJ.</p><a class="primary" href="CreateListing.html">Подать объявление</a></div></div></section><section class="card section" id="favorites"><div class="section-head"><h2>Избранное</h2><a href="Cotalog.html">Открыть каталог</a></div><div class="favorites"><div class="favorite-empty">Сохранённые автомобили появятся здесь.</div></div></section></div>
+<section class="card section" id="messages"><div class="section-head"><h2>Мои сообщения</h2><a href="Messages.html">Все сообщения</a></div><div class="message-row"><div class="message-avatar">A</div><div class="message-content"><strong>Пока нет сообщений</strong><span>Переписка с покупателями появится после публикации объявления.</span></div><span class="message-time">—</span></div></section>
+<section class="card section" id="settings"><div class="section-head"><h2>Настройки профиля</h2><a href="#">Изменить всё</a></div><div class="settings"><div class="setting"><span>Изменить имя</span><button>Изменить</button></div><div class="setting"><span>Изменить телефон</span><button>Изменить</button></div><div class="setting"><span>Изменить email</span><button>Изменить</button></div><div class="setting"><span>Изменить пароль</span><button>Изменить</button></div></div></section></section></div></main>
+<footer><div class="footer-top"><div class="footer-col"><a href="Home.html" class="logo footer-logo"><strong>Auto<span>TJ</span></strong></a><p class="footer-tagline">Покупайте и продавайте автомобили быстро, безопасно и выгодно!</p></div><div class="footer-col"><h3>Навигация</h3><ul><li><a href="Home.html">Главная</a></li><li><a href="Cotalog.html">Каталог автомобилей</a></li><li><a href="Favorites.html">Избранное</a></li><li><a href="CreateListing.html">Подать объявление</a></li></ul></div><div class="footer-col"><h3>Помощь</h3><ul><li><a href="#">Частые вопросы</a></li><li><a href="Rules.html">Правила сайта</a></li><li><a href="Privacy.html">Политика конфиденциальности</a></li><li><a href="Messages.html">Сообщения</a></li></ul></div><div class="footer-col"><h3>Создатель проекта</h3><p class="footer-creator-name">Обидов Мирзонурулло</p><p class="footer-creator-role">Создатель и разработчик AutoTj</p></div></div><div class="footer-bottom">© 2026 AutoTJ. Все права защищены.</div></footer>
+<script type="module">
+// @ts-nocheck
+const profileButton=document.getElementById('profileButton'),profileMenu=document.getElementById('profileMenu');profileButton.onclick=()=>profileMenu.classList.toggle('open');document.addEventListener('click',event=>{if(!event.target.closest('.profile-menu-wrap'))profileMenu.classList.remove('open')});
+document.getElementById('logoutButton').onclick=()=>{if(confirm('Выйти из аккаунта?')){localStorage.removeItem('autotj_user');window.location.href='Login.html'}};
+
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])}
+
+const API_ORIGIN='http://localhost:5252';
+const API_BASE=`${API_ORIGIN}/api`;
+
+function getToken(){return localStorage.getItem('autotj_token')}
+
+function resolveAvatarUrl(url){
+  if(!url)return null;
+  return /^https?:\/\//i.test(url)?url:`${API_ORIGIN}${url}`;
+}
+
+const avatarEl=document.getElementById('avatar');
+const avatarInput=document.getElementById('avatarInput');
+const avatarUploadBtn=document.getElementById('avatarUploadBtn');
+const avatarRemoveBtn=document.getElementById('avatarRemoveBtn');
+const fullNameEl=document.getElementById('fullName');
+const emailEl=document.getElementById('email');
+const phoneEl=document.getElementById('phone');
+const registrationDateEl=document.getElementById('registrationDate');
+const editProfileBtn=document.getElementById('editProfileBtn');
+const profileView=document.getElementById('profileView');
+const editProfileForm=document.getElementById('editProfileForm');
+const profileFormMessage=document.getElementById('profileFormMessage');
+
+let currentProfile=null;
+
+// Первичная отрисовка по данным из localStorage — чтобы не показывать пустую
+// карточку, пока идёт запрос к /api/users/me. Ниже loadProfile() заменит это
+// авторитетными данными с сервера (телефон, фото, дата регистрации).
+const cachedUser=JSON.parse(localStorage.getItem('autotj_user')||'null');
+if(cachedUser){
+  const name=[cachedUser.firstName,cachedUser.lastName].filter(Boolean).join(' ')||'Имя Фамилия';
+  fullNameEl.textContent=name;
+  avatarEl.textContent=name.charAt(0).toUpperCase();
+  if(cachedUser.email)emailEl.textContent=cachedUser.email;
+}
+
+function renderAvatar(avatarUrl,name){
+  const url=resolveAvatarUrl(avatarUrl);
+  if(url){
+    avatarEl.innerHTML=`<img src="${escapeHtml(url)}" alt="Фото профиля">`;
+    avatarRemoveBtn.style.display='';
+    avatarUploadBtn.textContent='Заменить фото';
+  }else{
+    avatarEl.textContent=(name||'A').charAt(0).toUpperCase();
+    avatarRemoveBtn.style.display='none';
+    avatarUploadBtn.textContent='Загрузить фото';
+  }
+}
+
+function applyProfile(profile){
+  currentProfile=profile;
+  const name=[profile.firstName,profile.lastName].filter(Boolean).join(' ')||'Имя Фамилия';
+  fullNameEl.textContent=name;
+  emailEl.textContent=profile.email||'—';
+  phoneEl.textContent=profile.phoneNumber||'Не указан';
+  renderAvatar(profile.avatarUrl,name);
+  if(profile.createdAt){
+    registrationDateEl.textContent=`${new Date(profile.createdAt).getFullYear()} года`;
+  }
+  const storedUser=JSON.parse(localStorage.getItem('autotj_user')||'null')||{};
+  localStorage.setItem('autotj_user',JSON.stringify({...storedUser,userId:profile.id,email:profile.email,firstName:profile.firstName,lastName:profile.lastName}));
+}
+
+async function loadProfile(){
+  const token=getToken();
+  if(!token)return;
+  try{
+    const response=await fetch(`${API_BASE}/users/me`,{headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok)return;
+    applyProfile(await response.json());
+  }catch{
+    // Бэкенд недоступен — остаёмся с данными из localStorage, подготовленными выше.
+  }
+}
+
+editProfileBtn.onclick=()=>{
+  if(!currentProfile)return;
+  document.getElementById('editFirstName').value=currentProfile.firstName||'';
+  document.getElementById('editLastName').value=currentProfile.lastName||'';
+  document.getElementById('editPhone').value=currentProfile.phoneNumber||'';
+  profileFormMessage.className='form-message';
+  profileFormMessage.textContent='';
+  profileView.style.display='none';
+  editProfileBtn.style.display='none';
+  editProfileForm.style.display='block';
+};
+
+document.getElementById('cancelEditBtn').onclick=()=>{
+  editProfileForm.style.display='none';
+  profileView.style.display='';
+  editProfileBtn.style.display='';
+  profileFormMessage.className='form-message';
+  profileFormMessage.textContent='';
+};
+
+editProfileForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const token=getToken();
+  if(!token){window.location.href='Login.html';return}
+  const payload={
+    firstName:document.getElementById('editFirstName').value.trim(),
+    lastName:document.getElementById('editLastName').value.trim(),
+    phoneNumber:document.getElementById('editPhone').value.trim()
+  };
+  const saveBtn=editProfileForm.querySelector('.save-btn');
+  saveBtn.disabled=true;
+  profileFormMessage.className='form-message';
+  profileFormMessage.textContent='Сохранение...';
+  try{
+    const response=await fetch(`${API_BASE}/users/me`,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+      body:JSON.stringify(payload)
+    });
+    const result=await response.json().catch(()=>null);
+    if(!response.ok){
+      const errors=result?.errors?Object.values(result.errors).flat().join(' '):(result?.message||'Не удалось сохранить изменения.');
+      throw new Error(errors);
+    }
+    applyProfile(result);
+    profileFormMessage.className='form-message success';
+    profileFormMessage.textContent='Профиль успешно обновлён.';
+    setTimeout(()=>{
+      editProfileForm.style.display='none';
+      profileView.style.display='';
+      editProfileBtn.style.display='';
+    },900);
+  }catch(error){
+    profileFormMessage.className='form-message error';
+    profileFormMessage.textContent=error.message||'Ошибка сохранения профиля.';
+  }finally{
+    saveBtn.disabled=false;
+  }
+});
+
+avatarUploadBtn.onclick=()=>avatarInput.click();
+
+avatarInput.onchange=async()=>{
+  const file=avatarInput.files[0];
+  avatarInput.value='';
+  if(!file)return;
+  const allowedTypes=['image/jpeg','image/png','image/webp'];
+  if(!allowedTypes.includes(file.type)){
+    profileFormMessage.className='form-message error';
+    profileFormMessage.textContent='Недопустимый формат файла. Разрешены JPG, PNG, WEBP.';
+    return;
+  }
+  if(file.size>5*1024*1024){
+    profileFormMessage.className='form-message error';
+    profileFormMessage.textContent='Размер фотографии не должен превышать 5 МБ.';
+    return;
+  }
+  const token=getToken();
+  if(!token){window.location.href='Login.html';return}
+  const previewUrl=URL.createObjectURL(file);
+  avatarEl.innerHTML=`<img src="${previewUrl}" alt="Фото профиля">`;
+  try{
+    const formData=new FormData();
+    formData.append('file',file);
+    const response=await fetch(`${API_BASE}/users/me/avatar`,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:formData});
+    const result=await response.json().catch(()=>null);
+    if(!response.ok)throw new Error(result?.message||'Не удалось загрузить фотографию.');
+    if(currentProfile)currentProfile.avatarUrl=result.url;
+    renderAvatar(result.url,fullNameEl.textContent);
+    profileFormMessage.className='form-message success';
+    profileFormMessage.textContent='Фотография профиля обновлена.';
+  }catch(error){
+    renderAvatar(currentProfile?.avatarUrl,fullNameEl.textContent);
+    profileFormMessage.className='form-message error';
+    profileFormMessage.textContent=error.message||'Ошибка загрузки фотографии.';
+  }
+};
+
+avatarRemoveBtn.onclick=async()=>{
+  if(!confirm('Удалить фотографию профиля?'))return;
+  const token=getToken();
+  if(!token){window.location.href='Login.html';return}
+  try{
+    const response=await fetch(`${API_BASE}/users/me/avatar`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok&&response.status!==404)throw new Error('Не удалось удалить фотографию.');
+    if(currentProfile)currentProfile.avatarUrl=null;
+    renderAvatar(null,fullNameEl.textContent);
+    profileFormMessage.className='form-message success';
+    profileFormMessage.textContent='Фотография профиля удалена.';
+  }catch(error){
+    profileFormMessage.className='form-message error';
+    profileFormMessage.textContent=error.message||'Ошибка удаления фотографии.';
+  }
+};
+
+const myListingsList=document.getElementById('myListingsList');
+const emptyListingsHtml=myListingsList.innerHTML;
+
+async function loadMyCars(){
+  const token=getToken();
+  if(!token)return;
+  try{
+    const response=await fetch(`${API_BASE}/cars/my`,{headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok)return;
+    const cars=await response.json();
+    const published=cars.filter(car=>car.status==='Published').length;
+    const sold=cars.filter(car=>car.status==='Sold').length;
+    const totalViews=cars.reduce((sum,car)=>sum+(car.viewCount||0),0);
+    document.querySelector('.stat.published strong').textContent=published;
+    document.querySelector('.stat.sold strong').textContent=sold;
+    document.getElementById('totalViews').textContent=totalViews;
+    const tabs=document.querySelectorAll('#listings .tabs .tab');
+    if(tabs[0])tabs[0].textContent=`Опубликованные (${published})`;
+    if(tabs[3])tabs[3].textContent=`Проданные (${sold})`;
+    if(!cars.length){
+      myListingsList.innerHTML=emptyListingsHtml;
+      return;
+    }
+    myListingsList.innerHTML=cars.map(car=>{
+      const title=escapeHtml([car.brand,car.model].filter(Boolean).join(' ')||'Автомобиль');
+      const price=car.price?`${Number(car.price).toLocaleString('ru-RU')} TJS`:'Цена не указана';
+      const city=car.city?` · ${escapeHtml(car.city)}`:'';
+      const views=`<span class="listing-views">👁 ${car.viewCount||0}</span>`;
+      const isSold=car.status==='Sold';
+      const statusLabel=isSold?'Продано':'Опубликовано';
+      const statusStyle=isSold?' style="color:var(--red);font-weight:700"':'';
+      const statusActionBtn=isSold
+        ? `<button type="button" class="avatar-btn" data-action="restore" data-id="${escapeHtml(car.id)}">↺ Вернуть в активные</button>`
+        : `<button type="button" class="avatar-btn" data-action="sold" data-id="${escapeHtml(car.id)}">✓ Отметить как продано</button>`;
+      return `<div class="message-row">`+
+        `<a class="message-row-link" href="CarDetails.html?id=${encodeURIComponent(car.id)}">`+
+          `<div class="message-avatar">🚘</div>`+
+          `<div class="message-content"><strong>${title}</strong><span>${price}${city} · ${views}</span></div>`+
+        `</a>`+
+        `<span class="message-time"${statusStyle}>${statusLabel}</span>`+
+        `<a class="edit-link" href="CreateListing.html?id=${encodeURIComponent(car.id)}">✎ Редактировать</a>`+
+        statusActionBtn+
+        `<button type="button" class="avatar-btn danger" data-action="delete" data-id="${escapeHtml(car.id)}">🗑 Удалить</button>`+
+      `</div>`;
+    }).join('');
+  }catch{}
+}
+
+async function setCarStatus(carId,status){
+  const token=getToken();
+  if(!token){window.location.href='Login.html';return}
+  const response=await fetch(`${API_BASE}/cars/${encodeURIComponent(carId)}/status`,{
+    method:'PATCH',
+    headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+    body:JSON.stringify({status})
+  });
+  if(!response.ok){
+    const result=await response.json().catch(()=>null);
+    throw new Error(result?.message||'Не удалось изменить статус объявления.');
+  }
+}
+
+async function deleteCar(carId){
+  const token=getToken();
+  if(!token){window.location.href='Login.html';return}
+  const response=await fetch(`${API_BASE}/cars/${encodeURIComponent(carId)}`,{
+    method:'DELETE',
+    headers:{Authorization:`Bearer ${token}`}
+  });
+  if(!response.ok&&response.status!==404){
+    const result=await response.json().catch(()=>null);
+    throw new Error(result?.message||'Не удалось удалить объявление.');
+  }
+}
+
+myListingsList.addEventListener('click',async event=>{
+  const button=event.target.closest('button[data-action]');
+  if(!button)return;
+  const carId=button.dataset.id;
+  const action=button.dataset.action;
+
+  if(action==='delete'&&!confirm('Удалить это объявление? Это действие нельзя отменить.'))return;
+  if(action==='sold'&&!confirm('Отметить объявление как проданное? Оно исчезнет из каталога.'))return;
+
+  button.disabled=true;
+  try{
+    if(action==='delete')await deleteCar(carId);
+    else if(action==='sold')await setCarStatus(carId,'Sold');
+    else if(action==='restore')await setCarStatus(carId,'Published');
+    await loadMyCars();
+  }catch(error){
+    alert(error.message||'Не удалось выполнить действие. Попробуйте ещё раз.');
+    button.disabled=false;
+  }
+});
+
+loadProfile();
+loadMyCars();
+</script>
+</body>
+</html>

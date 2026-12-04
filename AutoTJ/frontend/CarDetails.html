@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTJ — Карточка автомобиля</title>
+<style>
+:root{--navy:#0b1f3f;--navy-light:#122a52;--orange:#ff7a1a;--orange-dark:#e8690d;--bg:#f4f5f7;--text:#1a1a1a;--muted:#6d7480;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}a{text-decoration:none;color:inherit}button{font:inherit;cursor:pointer}
+header{height:70px;padding:0 24px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #0004}.header-logo,.logo-text{display:flex;align-items:center}.logo-text{gap:8px;user-select:none}.logo-icon{width:34px;height:34px}.logo-icon svg{width:100%;height:100%}.logo-word{font-size:28px;font-weight:800;letter-spacing:.5px}.auto{color:#fff}.tj{color:var(--orange)}nav{flex:1;display:flex;justify-content:center}nav ul{display:flex;gap:30px;margin:0;padding:0;list-style:none}nav li{height:70px;display:flex;align-items:center;position:relative}nav a{color:#fff;font-size:15px;font-weight:500;white-space:nowrap;transition:.2s}nav a:hover,nav a.current{color:var(--orange)}.nav-dropdown:hover .dropdown-list,.nav-dropdown.open .dropdown-list{display:flex}.dropdown-toggle:after{content:'▾';font-size:11px;margin-left:5px}.dropdown-list{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);flex-direction:column;min-width:175px;margin:0;padding:6px 0;background:#fff;border-radius:8px;box-shadow:0 8px 24px #0003;list-style:none;overflow:hidden}.dropdown-list li{height:auto}.dropdown-list a{display:block;padding:9px 16px;color:#1a1a1a;font-size:14px;font-weight:400}.dropdown-list a:hover{background:#fff3e8;color:var(--orange-dark)}.header-actions{display:flex;align-items:center;gap:16px}.btn-add{padding:10px 18px;border:0;border-radius:6px;background:var(--orange);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}.btn-add:hover,.primary:hover{background:var(--orange-dark)}.icon-btn,.profile-btn{border:0}.icon-btn{position:relative;width:40px;height:40px;background:transparent;color:#fff;border-radius:50%}.icon-btn:hover{background:var(--navy-light);color:var(--orange)}.icon-btn svg{width:22px;fill:currentColor}.notif-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 3px;border:2px solid var(--navy);border-radius:8px;background:var(--orange);color:#fff;font-size:10px;font-weight:700}.profile-wrap{position:relative}.profile-btn{width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700}.profile-btn:hover{background:var(--orange-dark)}.profile-menu{display:none;position:absolute;right:0;top:52px;min-width:190px;padding:8px 0;background:#fff;border-radius:8px;box-shadow:0 8px 24px #0003;z-index:30}.profile-menu.open{display:flex;flex-direction:column}.profile-menu a{padding:10px 18px;font-size:14px}.profile-menu a:hover{background:#fff3e8;color:var(--orange-dark)}.divider{height:1px;background:#eee;margin:6px 0}
+.empty-state{position:relative;overflow:hidden;padding:74px 30px 80px;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#fff8f2 100%);box-shadow:0 10px 30px #172b4d12;text-align:center}.empty-state:before,.empty-state:after{content:'';position:absolute;border-radius:50%;pointer-events:none}.empty-state:before{width:240px;height:240px;top:-130px;right:-70px;background:#ff7a1a14}.empty-state:after{width:190px;height:190px;bottom:-120px;left:-60px;background:#0b1f3f0d}.empty-icon{position:relative;z-index:1;display:grid;place-items:center;width:92px;height:92px;margin:0 auto 24px;border-radius:28px;background:#fff0e5;color:var(--orange);font-size:44px;box-shadow:0 8px 20px #ff7a1a1c}.empty-state h1{position:relative;z-index:1;margin:0 0 12px;color:var(--navy);font-size:32px}.empty-state p{position:relative;z-index:1;max-width:530px;margin:0 auto 26px;color:var(--muted);font-size:16px;line-height:1.65}.empty-actions{position:relative;z-index:1;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.empty-actions .primary,.empty-actions .secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.page{max-width:1220px;min-height:calc(100vh - 360px);margin:0 auto;padding:28px 24px 64px}.breadcrumb{display:flex;align-items:center;gap:9px;margin-bottom:24px;color:#7a8492;font-size:14px}.breadcrumb a:hover{color:var(--orange)}.breadcrumb .current{color:var(--orange-dark);font-weight:600}.primary,.secondary{padding:13px 20px;border-radius:8px;font-weight:700}.primary{border:0;background:var(--orange);color:#fff}.secondary{border:1px solid var(--orange);background:#fff;color:var(--orange-dark)}.secondary:hover{background:#fff3e8}.empty-actions .primary:hover{background:var(--orange-dark)}
+.lightbox{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;padding:30px;background:#000b}.lightbox.open{display:flex}.lightbox img{max-width:92vw;max-height:88vh;border-radius:8px}.close-lightbox{position:absolute;top:20px;right:25px;border:0;background:transparent;color:#fff;font-size:34px}
+.details-card{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;padding:26px;border-radius:18px;background:var(--white);box-shadow:0 10px 30px #172b4d12;margin-bottom:24px}
+.gallery{display:flex;flex-direction:column;gap:12px;min-width:0}
+.main-photo{position:relative;height:420px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#e9edf5,#d7deeb);display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+.main-photo img{width:100%;height:100%;object-fit:cover;display:none}
+.main-photo svg{width:80px;height:80px;stroke:#9aa5bd;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumb{width:84px;height:64px;padding:0;border-radius:9px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#eef1f6}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.active{border-color:var(--orange)}
+.car-info{display:flex;flex-direction:column;gap:14px;min-width:0}
+.status-badge{align-self:flex-start;padding:5px 12px;border-radius:7px;background:#e9f7ef;color:#1f8a4c;font-size:12px;font-weight:700}
+.car-info h1{margin:0;font-size:30px;font-weight:800;color:#1a1a1a;overflow-wrap:anywhere}
+.car-price-lg{margin:0;font-size:28px;font-weight:800;color:var(--orange-dark)}
+.specs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding-top:12px;border-top:1px solid #eee}
+.specs-grid .spec{display:flex;flex-direction:column;gap:3px}
+.specs-grid .spec span{font-size:12px;color:#888}
+.specs-grid .spec strong{font-size:14px;color:#1a1a1a;overflow-wrap:anywhere}
+.section{padding:26px;margin-bottom:24px;border-radius:18px;background:var(--white);box-shadow:0 10px 30px #172b4d12}
+.section h2{margin:0 0 14px;font-size:20px;font-weight:800;color:var(--navy)}
+.description-text{margin:0;color:#4b5666;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.seller-grid{display:flex;align-items:center;gap:18px}
+.seller-avatar{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#d9efff,#fff0e5);color:var(--navy);font-size:24px;font-weight:800}
+.seller-name{font-size:17px;color:#1a1a1a}
+.seller-phone{color:var(--muted);font-size:14px}
+.seller-actions{display:flex;gap:10px;margin-left:auto}
+.car-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fav-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--orange);border-radius:8px;background:#fff;color:var(--orange-dark);font-size:13px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap}
+.fav-btn:hover{background:#fff3e8}
+.fav-btn.active{background:var(--orange);color:#fff}
+.page+footer{background:var(--navy);padding:38px 24px 18px;color:#b9c5d9}.footer-top{max-width:1220px;margin:auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:35px}.footer-logo{display:inline-flex}.footer-tagline{max-width:260px;margin:14px 0 0;line-height:1.6;font-size:14px}.footer-col h3{margin:0 0 14px;color:#fff;font-size:15px}.footer-col ul{list-style:none;padding:0;margin:0}.footer-col li{margin:9px 0;font-size:14px}.footer-col a:hover{color:var(--orange)}.footer-creator-name{margin:0;color:#fff;font-weight:700}.footer-creator-role{margin-top:7px;font-size:13px}.footer-bottom{max-width:1220px;margin:28px auto 0;padding-top:16px;border-top:1px solid #ffffff20;text-align:center;font-size:13px}
+@media(max-width:1050px){nav ul{gap:15px}.header-actions{gap:7px}.details-card{grid-template-columns:1fr}.similar-grid{grid-template-columns:repeat(2,1fr)}.footer-top{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 16px;gap:10px}nav{order:3;flex-basis:100%;overflow:auto;justify-content:flex-start}nav li{height:42px}.header-actions .btn-add{display:none}.page{padding:18px 12px 40px}.details-card{padding:14px;gap:20px}.main-photo{height:270px}.car-info h1{font-size:25px}.section,.similar{padding:18px}.seller-grid{align-items:flex-start;flex-wrap:wrap}.seller-phone{margin-left:82px}.similar-grid{grid-template-columns:1fr 1fr;gap:10px}.similar-card img{height:105px}.footer-top{grid-template-columns:1fr}.breadcrumb{font-size:12px;flex-wrap:wrap}.seller-actions{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-logo"><a href="Home.html" class="logo-text"><span class="logo-icon"><svg viewBox="0 0 48 48" fill="none"><path d="M39 27.5 36.3 20c-.6-1.7-2.2-2.8-4-2.8H15.7c-1.8 0-3.4 1.1-4 2.8L9 27.5" stroke="#ff7a1a" stroke-width="2.5" stroke-linecap="round"/><rect x="6" y="27" width="36" height="10" rx="4" stroke="#ff7a1a" stroke-width="2.5"/><circle cx="14.5" cy="37" r="3" fill="#ff7a1a"/><circle cx="33.5" cy="37" r="3" fill="#ff7a1a"/><path d="M9 31.5h30" stroke="#ff7a1a" stroke-width="2"/></svg></span><span class="logo-word"><span class="auto">Auto</span><span class="tj">TJ</span></span></a></div>
+  <nav><ul><li><a href="Home.html">Главная</a></li><li class="nav-dropdown" id="catalogDropdown"><a href="Cotalog.html" class="dropdown-toggle current">Каталог</a><ul class="dropdown-list"><li><a href="Cotalog.html">Все автомобили</a></li><li><a href="Cotalog.html">Легковые автомобили</a></li><li><a href="Cotalog.html">Внедорожники и SUV</a></li><li><a href="Cotalog.html">Микроавтобусы</a></li><li><a href="Cotalog.html">Грузовые автомобили</a></li></ul></li><li><a href="Favorites.html">Избранное</a></li><li><a href="Messages.html">Сообщения</a></li><li><a href="About.html">О нас</a></li><li><a href="Contacts.html">Контакты</a></li></ul></nav>
+  <div class="header-actions"><a href="CreateListing.html" class="btn-add">+ Подать объявление</a><button class="icon-btn" title="Уведомления"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0-1.1.89-2 2-2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="notif-badge">3</span></button><div class="profile-wrap"><button class="profile-btn" id="profileBtn">A</button><div class="profile-menu" id="profileMenu"><a href="Profile.html">Мой профиль</a><a href="Profile.html#listings">Мои объявления</a><a href="Favorites.html">Избранное</a><a href="Messages.html">Сообщения</a><a href="Profile.html#settings">Настройки</a><div class="divider"></div><a href="Login.html">Выйти</a></div></div></div>
+</header>
+<main class="page">
+  <div class="breadcrumb"><a href="Home.html">Главная</a><span>→</span><a href="Cotalog.html">Каталог</a><span>→</span><span class="current" id="breadcrumbCurrent">Автомобиль</span></div>
+
+  <section class="empty-state" id="notFoundState" style="display:none">
+    <div class="empty-icon">🚘</div>
+    <h1>Объявление не найдено</h1>
+    <p>Возможно, объявление было удалено, либо ссылка указана неверно. Проверьте адрес или вернитесь в каталог, чтобы найти другие автомобили.</p>
+    <div class="empty-actions"><a class="primary" href="Cotalog.html">Вернуться в каталог</a><a class="secondary" href="Home.html">На главную</a></div>
+  </section>
+
+  <div id="detailsContent" style="display:none">
+    <div class="details-card">
+      <div class="gallery">
+        <div class="main-photo" id="mainPhoto">
+          <span id="mainPhotoPlaceholder"><svg viewBox="0 0 24 24"><path d="M3 13l1.5-4.5A2 2 0 0 1 6.4 7h11.2a2 2 0 0 1 1.9 1.5L21 13"/><rect x="2" y="13" width="20" height="5" rx="2"/><circle cx="7" cy="18.5" r="1.5"/><circle cx="17" cy="18.5" r="1.5"/></svg></span>
+          <img id="mainPhotoImg" alt="" style="display:none">
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="car-info">
+        <div class="car-info-head">
+          <span class="status-badge" id="statusBadge">Опубликовано</span>
+          <button class="fav-btn" id="favoriteBtn" type="button" aria-label="В избранное">♡ В избранное</button>
+        </div>
+        <h1 id="carTitle">Автомобиль</h1>
+        <p class="car-price-lg" id="carPrice">Цена не указана</p>
+        <div class="specs-grid" id="specsGrid"></div>
+        <a class="secondary" id="editListingBtn" href="#" style="display:none;margin-top:14px">✎ Редактировать объявление</a>
+      </div>
+    </div>
+
+    <section class="section">
+      <h2>Описание</h2>
+      <p class="description-text" id="carDescription">—</p>
+    </section>
+
+    <section class="section" id="sellerSection">
+      <h2>Продавец</h2>
+      <div class="seller-grid">
+        <div class="seller-avatar" id="sellerAvatar">A</div>
+        <strong class="seller-name" id="sellerName">Продавец AutoTJ</strong>
+        <a class="seller-phone" id="sellerPhone" href="#" style="display:none"></a>
+        <div class="seller-actions">
+          <a class="primary" id="callBtn" href="#" style="display:none">📞 Позвонить</a>
+          <a class="secondary" id="messageSellerBtn" href="Messages.html">✉ Написать сообщение</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><div class="footer-top"><div class="footer-col"><a href="Home.html" class="logo-text footer-logo"><span class="logo-word"><span class="auto">Auto</span><span class="tj">TJ</span></span></a><p class="footer-tagline">Покупайте и продавайте автомобили быстро, безопасно и выгодно!</p></div><div class="footer-col"><h3>Навигация</h3><ul><li><a href="Home.html">Главная</a></li><li><a href="Cotalog.html">Каталог</a></li><li><a href="Favorites.html">Избранное</a></li><li><a href="Messages.html">Сообщения</a></li></ul></div><div class="footer-col"><h3>Помощь</h3><ul><li><a href="CreateListing.html">Как разместить объявление</a></li><li><a href="Rules.html">Правила сайта</a></li><li><a href="#">Частые вопросы</a></li><li><a href="Contacts.html">Контакты</a></li></ul></div><div class="footer-col"><h3>О проекте</h3><p class="footer-creator-name">Обидов Мирзонурулло</p><p class="footer-creator-role">Создатель и разработчик AutoTj</p></div></div><div class="footer-bottom">© 2026 AutoTJ. Все права защищены.</div></footer>
+<div class="lightbox" id="lightbox"><button class="close-lightbox" id="closeLightbox">×</button><img id="lightboxPhoto" alt="Увеличенное фото"></div>
+  <script type="module">
+    // @ts-nocheck
+    const profileButton=document.getElementById('profileBtn');const profileMenu=document.getElementById('profileMenu');profileButton.onclick=()=>profileMenu.classList.toggle('open');document.addEventListener('click',event=>{if(!event.target.closest('.profile-wrap'))profileMenu.classList.remove('open')});
+
+    const API_ORIGIN='http://localhost:5252';
+    const API_BASE=`${API_ORIGIN}/api`;
+    const FAVORITES_API=`${API_BASE}/favorites`;
+    const notFoundState=document.getElementById('notFoundState');
+    const detailsContent=document.getElementById('detailsContent');
+
+    function getToken(){
+      return localStorage.getItem('autotj_token');
+    }
+
+    function setFavoriteButtonState(isActive){
+      const favoriteBtn=document.getElementById('favoriteBtn');
+      favoriteBtn.classList.toggle('active',isActive);
+      favoriteBtn.innerHTML=isActive?'♥ В избранном':'♡ В избранное';
+    }
+
+    async function initFavoriteButton(carId){
+      const favoriteBtn=document.getElementById('favoriteBtn');
+      const token=getToken();
+      let isFavorite=false;
+      if(token){
+        try{
+          const response=await fetch(`${FAVORITES_API}/ids`,{headers:{Authorization:`Bearer ${token}`}});
+          if(response.ok){
+            const ids=await response.json();
+            isFavorite=ids.includes(carId);
+          }
+        }catch{}
+      }
+      setFavoriteButtonState(isFavorite);
+      favoriteBtn.onclick=async()=>{
+        const currentToken=getToken();
+        if(!currentToken){window.location.href='Login.html';return}
+        favoriteBtn.disabled=true;
+        try{
+          if(isFavorite){
+            const response=await fetch(`${FAVORITES_API}/${encodeURIComponent(carId)}`,{method:'DELETE',headers:{Authorization:`Bearer ${currentToken}`}});
+            if(!response.ok&&response.status!==404)throw new Error();
+            isFavorite=false;
+          }else{
+            const response=await fetch(FAVORITES_API,{
+              method:'POST',
+              headers:{'Content-Type':'application/json',Authorization:`Bearer ${currentToken}`},
+              body:JSON.stringify({carId})
+            });
+            if(!response.ok)throw new Error();
+            isFavorite=true;
+          }
+          setFavoriteButtonState(isFavorite);
+        }catch{
+          alert('Не удалось обновить избранное. Попробуйте ещё раз.');
+        }finally{
+          favoriteBtn.disabled=false;
+        }
+      };
+    }
+
+    function escapeHtml(value){
+      return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+    }
+    function resolveImageUrl(url){
+      if(!url)return null;
+      return /^https?:\/\//i.test(url)?url:`${API_ORIGIN}${url}`;
+    }
+
+    function showNotFound(){
+      notFoundState.style.display='block';
+      detailsContent.style.display='none';
+    }
+
+    function renderGallery(photos,title){
+      const mainPhotoImg=document.getElementById('mainPhotoImg');
+      const mainPhotoPlaceholder=document.getElementById('mainPhotoPlaceholder');
+      const thumbs=document.getElementById('thumbs');
+      thumbs.innerHTML='';
+      // Если файл фото недоступен (удалён/переименован/временный сбой сети) — тихо
+      // откатываемся на заглушку вместо битой иконки изображения. Это не ошибка
+      // загрузки объявления, поэтому никаких сообщений об ошибке не показываем.
+      mainPhotoImg.onerror=()=>{
+        mainPhotoImg.style.display='none';
+        mainPhotoPlaceholder.style.display='flex';
+      };
+      if(!photos.length){
+        mainPhotoImg.style.display='none';
+        mainPhotoPlaceholder.style.display='flex';
+        return;
+      }
+      function setMain(index){
+        mainPhotoPlaceholder.style.display='none';
+        mainPhotoImg.style.display='block';
+        mainPhotoImg.src=photos[index];
+        mainPhotoImg.alt=title;
+        thumbs.querySelectorAll('.thumb').forEach((thumb,i)=>thumb.classList.toggle('active',i===index));
+      }
+      if(photos.length>1){
+        photos.forEach((url,index)=>{
+          const thumb=document.createElement('button');
+          thumb.type='button';
+          thumb.className='thumb'+(index===0?' active':'');
+          const thumbImg=document.createElement('img');
+          thumbImg.src=url;
+          thumbImg.alt=`${title} — фото ${index+1}`;
+          thumbImg.onerror=()=>{thumb.style.display='none'};
+          thumb.append(thumbImg);
+          thumb.onclick=()=>setMain(index);
+          thumbs.append(thumb);
+        });
+      }
+      setMain(0);
+    }
+
+    function renderSpecs(car){
+      const specs=[
+        ['Год выпуска',car.year||null],
+        ['Пробег',(car.mileage!==null&&car.mileage!==undefined)?`${Number(car.mileage).toLocaleString('ru-RU')} км`:null],
+        ['Город',car.city||null],
+        ['Тип топлива',car.fuelType||null],
+        ['Коробка передач',car.transmission||null],
+        ['Тип кузова',car.bodyType||null],
+        ['Состояние',car.condition||null],
+        ['Цвет',car.color||null]
+      ].filter(([,value])=>value!==null&&value!==undefined&&value!=='');
+      document.getElementById('specsGrid').innerHTML=specs.map(([label,value])=>
+        `<div class="spec"><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`
+      ).join('');
+    }
+
+    function renderSeller(car){
+      const name=(car.sellerName&&car.sellerName.trim())?car.sellerName.trim():'Продавец AutoTJ';
+      document.getElementById('sellerName').textContent=name;
+      document.getElementById('sellerAvatar').textContent=name.charAt(0).toUpperCase();
+      const phoneLink=document.getElementById('sellerPhone');
+      const callBtn=document.getElementById('callBtn');
+      if(car.sellerPhone){
+        phoneLink.textContent=car.sellerPhone;
+        phoneLink.href=`tel:${car.sellerPhone}`;
+        phoneLink.style.display='inline';
+        callBtn.href=`tel:${car.sellerPhone}`;
+        callBtn.style.display='inline-flex';
+      }else{
+        phoneLink.style.display='none';
+        callBtn.style.display='none';
+      }
+    }
+
+    async function loadCar(){
+      const id=new URLSearchParams(window.location.search).get('id');
+      if(!id){showNotFound();return}
+      try{
+        const response=await fetch(`${API_BASE}/cars/${encodeURIComponent(id)}`);
+        if(response.status===404){showNotFound();return}
+        if(!response.ok)throw new Error('Не удалось загрузить объявление.');
+        const car=await response.json();
+
+        notFoundState.style.display='none';
+        detailsContent.style.display='block';
+
+        const title=[car.brand,car.model].filter(Boolean).join(' ')||'Автомобиль';
+        document.title=`AutoTJ — ${title}`;
+        document.getElementById('breadcrumbCurrent').textContent=title;
+        document.getElementById('carTitle').textContent=title;
+        document.getElementById('carPrice').textContent=car.price?`${Number(car.price).toLocaleString('ru-RU')} TJS`:'Цена не указана';
+        document.getElementById('carDescription').textContent=car.description||'Продавец не оставил описание.';
+        document.getElementById('statusBadge').textContent=car.status==='Sold'?'Продано':'Опубликовано';
+
+        renderSpecs(car);
+        renderGallery((Array.isArray(car.imageUrls)?car.imageUrls:[]).map(resolveImageUrl).filter(Boolean),title);
+        renderSeller(car);
+        initFavoriteButton(car.id);
+
+        // Ссылку на редактирование показываем только владельцу — сверяем с userId
+        // из сохранённого при входе профиля, а не доверяем ничему с сервера для UI-решения;
+        // реальная проверка владельца всё равно выполняется на backend при открытии формы.
+        const currentUser=JSON.parse(localStorage.getItem('autotj_user')||'null');
+        if(currentUser&&currentUser.userId===car.userId){
+          const editBtn=document.getElementById('editListingBtn');
+          editBtn.href=`CreateListing.html?id=${encodeURIComponent(car.id)}`;
+          editBtn.style.display='inline-block';
+          // Владелец не может написать сообщение самому себе — скрываем кнопку.
+          document.getElementById('messageSellerBtn').style.display='none';
+        }else{
+          document.getElementById('messageSellerBtn').href=`Messages.html?carId=${encodeURIComponent(car.id)}&userId=${encodeURIComponent(car.userId)}`;
+        }
+      }catch(error){
+        showNotFound();
+      }
+    }
+
+    document.getElementById('mainPhoto').addEventListener('click',()=>{
+      const img=document.getElementById('mainPhotoImg');
+      if(img.style.display==='none'||!img.src)return;
+      document.getElementById('lightboxPhoto').src=img.src;
+      document.getElementById('lightbox').classList.add('open');
+    });
+    document.getElementById('closeLightbox').onclick=()=>document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lightbox').addEventListener('click',event=>{
+      if(event.target.id==='lightbox')document.getElementById('lightbox').classList.remove('open');
+    });
+
+    loadCar();
+</script>
+</body>
+</html>

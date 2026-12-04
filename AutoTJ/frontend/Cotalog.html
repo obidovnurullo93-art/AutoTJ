@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTJ — Каталог автомобилей</title>
+<style>
+  :root {
+    --header-bg: #0b1f3f;
+    --header-bg-light: #122a52;
+    --orange: #ff7a1a;
+    --orange-dark: #e8690d;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f5f7;
+  }
+
+  header {
+    background: var(--header-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  /* ЛОГОТИП */
+  .header-logo {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .logo-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+  }
+
+  .logo-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .logo-text .logo-word {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  .logo-text .logo-word .auto {
+    color: var(--white);
+  }
+
+  .logo-text .logo-word .tj {
+    color: var(--orange);
+  }
+
+  /* НАВИГАЦИЯ */
+  nav {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav ul li {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  nav ul li a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  nav ul li a:hover {
+    color: var(--orange);
+  }
+
+  nav ul li a.current {
+    color: var(--orange);
+    font-weight: 700;
+  }
+
+  /* ВЫПАДАЮЩИЙ СПИСКОК КАТАЛОГА */
+  .nav-dropdown {
+    cursor: pointer;
+  }
+
+  .dropdown-toggle::after {
+    content: '▾';
+    font-size: 11px;
+    margin-left: 5px;
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-dropdown:hover .dropdown-toggle::after,
+  .nav-dropdown.open .dropdown-toggle::after {
+    transform: rotate(180deg);
+  }
+
+  .dropdown-list {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    min-width: 170px;
+    padding: 6px 0;
+    margin: 0;
+    list-style: none;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 200;
+  }
+
+  .nav-dropdown:hover .dropdown-list,
+  .nav-dropdown.open .dropdown-list {
+    display: flex;
+  }
+
+  .dropdown-list li {
+    height: auto;
+  }
+
+  .dropdown-list li a {
+    display: block;
+    padding: 8px 16px;
+    color: #1a1a1a;
+    font-size: 14px;
+    font-weight: 400;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .dropdown-list li a:hover {
+    background: #fff3e8;
+    color: var(--orange-dark);
+  }
+
+  /* ПРАВАЯ ЧАСТЬ HEADER */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 0 0 auto;
+  }
+
+  .btn-add {
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-add:hover {
+    background: var(--orange-dark);
+  }
+
+  .icon-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--white);
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--header-bg-light);
+    color: var(--orange);
+  }
+
+  .icon-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .notif-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--orange);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    border: 2px solid var(--header-bg);
+  }
+
+  .profile-wrap {
+    position: relative;
+  }
+
+  .profile-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+  }
+
+  .profile-btn:hover {
+    background: var(--orange-dark);
+  }
+
+  .profile-menu {
+    position: absolute;
+    top: 52px;
+    right: 0;
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    min-width: 200px;
+    padding: 8px 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 200;
+  }
+
+  .profile-menu.open {
+    display: flex;
+  }
+
+  .profile-menu a {
+    padding: 10px 18px;
+    color: #1a1a1a;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .profile-menu a:hover {
+    background: #fff3e8;
+    color: var(--orange-dark);
+  }
+
+  .profile-menu .divider {
+    height: 1px;
+    background: #eee;
+    margin: 6px 0;
+  }
+
+  .profile-menu .logout {
+    color: #c0392b;
+  }
+
+  .profile-menu .logout:hover {
+    background: #fdecea;
+    color: #c0392b;
+  }
+
+  /* БЕЙДЖ СТРАНИЦЫ (breadcrumb + заголовок) */
+  .page-header {
+    background: var(--header-bg);
+    padding: 34px 24px 40px;
+    color: var(--white);
+  }
+
+  .page-header-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #9fb0cc;
+    margin-bottom: 14px;
+  }
+
+  .breadcrumb a {
+    color: #9fb0cc;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--orange);
+  }
+
+  .breadcrumb .current {
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  .page-header h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 800;
+  }
+
+  .page-header p {
+    margin: 0;
+    font-size: 15px;
+    color: #c3cde3;
+  }
+
+  /* ПАНЕЛЬ ПОИСКА (основной элемент) */
+  .catalog-search-section {
+    padding: 24px 24px 0;
+  }
+
+  .catalog-search {
+    max-width: 1600px;
+    margin: -34px auto 0;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    padding: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    position: relative;
+    z-index: 5;
+  }
+
+  .catalog-search .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 180px;
+  }
+
+  .catalog-search .field.wide {
+    flex: 2 1 260px;
+  }
+
+  .catalog-search label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #777;
+  }
+
+  .catalog-search input,
+  .catalog-search select {
+    padding: 11px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1a1a1a;
+    outline: none;
+  }
+
+  .catalog-search input:focus,
+  .catalog-search select:focus {
+    border-color: var(--orange);
+  }
+
+  .catalog-search .search-actions {
+    display: flex;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+
+  .btn-primary {
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--orange-dark);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #555;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  /* КАТЕГОРИИ */
+  .categories {
+    padding: 50px 24px 20px;
+    background: #f4f5f7;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 1600px;
+    margin: 0 auto 28px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin: 0;
+  }
+
+  .title-bar {
+    width: 4px;
+    height: 24px;
+    background: var(--orange);
+    border-radius: 2px;
+    flex: 0 0 auto;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .category-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 30px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: #1a1a1a;
+    text-align: center;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .category-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+    border-color: var(--orange);
+  }
+
+  .category-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: #fff3e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+  }
+
+  .category-card:hover .category-icon {
+    background: var(--orange);
+  }
+
+  .category-icon svg {
+    width: 30px;
+    height: 30px;
+    stroke: var(--orange);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s ease;
+  }
+
+  .category-card:hover .category-icon svg {
+    stroke: var(--white);
+  }
+
+  .category-card span.label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 980px) {
+    .categories-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .categories-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* ОСНОВНОЙ МАКЕТ: ФИЛЬТРЫ + СПИСОК */
+  .catalog-layout {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 28px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 40px 24px 70px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .catalog-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ПАНЕЛЬ ФИЛЬТРОВ */
+  .filters-panel {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    position: sticky;
+    top: 90px;
+  }
+
+  .filters-panel h2 {
+    margin: 0 0 20px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #1a1a1a;
+  }
+
+  .filter-group {
+    margin-bottom: 18px;
+  }
+
+  .filter-group label.group-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+  }
+
+  .filter-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1a1a1a;
+    outline: none;
+  }
+
+  .filter-group select:focus {
+    border-color: var(--orange);
+  }
+
+  .filter-range {
+    display: flex;
+    gap: 8px;
+  }
+
+  .filter-range input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1a1a1a;
+    outline: none;
+  }
+
+  .filter-range input:focus {
+    border-color: var(--orange);
+  }
+
+  .filter-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .filter-checklist label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #444;
+    cursor: pointer;
+  }
+
+  .filter-checklist input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+
+  .filters-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .filters-actions .btn-primary,
+  .filters-actions .btn-outline {
+    width: 100%;
+  }
+
+  /* СПИСОК ОБЪЯВЛЕНИЙ */
+  .listings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .listings-heading h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #1a1a1a;
+  }
+
+  .listings-count {
+    font-size: 13px;
+    color: #888;
+    margin: 0;
+  }
+
+  .listings-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .listings-tools select {
+    padding: 9px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1a1a1a;
+    outline: none;
+  }
+
+  .view-toggle {
+    display: flex;
+    gap: 4px;
+    background: #ececf0;
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .view-toggle button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .view-toggle button.active {
+    background: var(--white);
+    color: var(--orange);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .view-toggle svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  /* КАРТОЧКИ АВТОМОБИЛЕЙ */
+  .listings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  @media (max-width: 1300px) {
+    .listings-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .listings-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .car-card {
+    display: block;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #1a1a1a;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .car-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+  }
+
+  .car-image {
+    position: relative;
+    height: 170px;
+    background: linear-gradient(135deg, #e9edf5, #d7deeb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .car-image svg {
+    width: 70px;
+    height: 70px;
+    stroke: #9aa5bd;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .car-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--orange);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .car-fav {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: #888;
+    transition: color 0.2s ease;
+  }
+
+  .car-fav:hover {
+    color: var(--orange);
+  }
+
+  .car-info {
+    padding: 16px;
+  }
+
+  .car-info h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .car-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+
+  .car-specs span {
+    font-size: 12px;
+    color: #666;
+    background: #f4f5f7;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .car-price {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--orange-dark);
+  }
+
+  .car-meta {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: #888;
+  }
+
+  .car-details-btn {
+    display: block;
+    text-align: center;
+    background: var(--orange);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 9px 0;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .car-details-btn:hover {
+    background: var(--orange-dark);
+  }
+
+  .listings-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 70px 20px;
+    border: 2px dashed #d7deeb;
+    border-radius: 14px;
+    color: #888;
+  }
+
+  .listings-empty p {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #555;
+  }
+
+  .listings-empty span {
+    font-size: 14px;
+  }
+
+  /* ПАГИНАЦИЯ */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 36px;
+  }
+
+  .pagination button {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #ddd;
+    background: var(--white);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .pagination button:hover {
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  .pagination button.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--header-bg);
+    color: #aab8d1;
+    padding: 50px 60px 0;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 40px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .footer-logo {
+    margin-bottom: 14px;
+  }
+
+  .footer-tagline {
+    font-size: 14px;
+    color: #9fb0cc;
+    line-height: 1.6;
+    max-width: 280px;
+    margin: 0;
+  }
+
+  .footer-col h3 {
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col ul li a {
+    color: #aab8d1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s ease;
+  }
+
+  .footer-col ul li a:hover {
+    color: var(--orange);
+  }
+
+  .footer-creator-name {
+    color: var(--white);
+    font-weight: 700;
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+
+  .footer-creator-role {
+    color: #9fb0cc;
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .footer-bottom {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 13px;
+    color: #8695b3;
+  }
+
+  @media (max-width: 900px) {
+    .footer-top {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    footer {
+      padding: 40px 24px 0;
+    }
+    .footer-top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <a href="Home.html" class="logo-text">
+      <span class="logo-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M39 27.5 36.3 20c-.6-1.7-2.2-2.8-4-2.8H15.7c-1.8 0-3.4 1.1-4 2.8L9 27.5" stroke="#ff7a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="6" y="27" width="36" height="10" rx="4" stroke="#ff7a1a" stroke-width="2.5"/>
+          <circle cx="14.5" cy="37" r="3" fill="#ff7a1a"/>
+          <circle cx="33.5" cy="37" r="3" fill="#ff7a1a"/>
+          <path d="M9 31.5h30" stroke="#ff7a1a" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-word"><span class="auto">Auto</span><span class="tj">TJ</span></span>
+    </a>
+  </div>
+
+  <nav>
+    <ul>
+      <li><a href="Home.html">Главное</a></li>
+      <li class="nav-dropdown" id="catalogDropdown">
+        <a href="#" class="dropdown-toggle current">Каталог</a>
+        <ul class="dropdown-list">
+          <li><a href="Cotalog.html">Все автомобили</a></li>
+          <li><a href="Cotalog.html">Легковые автомобили</a></li>
+          <li><a href="Cotalog.html">Внедорожники и SUV</a></li>
+          <li><a href="Cotalog.html">Микроавтобусы</a></li>
+          <li><a href="Cotalog.html">Грузовые автомобили</a></li>
+          <li><a href="Cotalog.html">Мотоциклы</a></li>
+          <li><a href="Cotalog.html">Спецтехника</a></li>
+        </ul>
+      </li>
+      <li><a href="Favorites.html">Избранное</a></li>
+      <li><a href="Messages.html">Сообщения</a></li>
+      <li><a href="About.html">О нас</a></li>
+      <li><a href="Contacts.html">Контакты</a></li>
+    </ul>
+  </nav>
+
+  <div class="header-actions">
+    <a href="CreateListing.html" class="btn-add">+ Подать объявление</a>
+
+    <button class="icon-btn" id="bellBtn" title="Уведомления">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <span class="notif-badge" id="notifBadge">3</span>
+    </button>
+
+    <div class="profile-wrap">
+      <button class="profile-btn" id="profileBtn">A</button>
+      <div class="profile-menu" id="profileMenu">
+        <a href="#">Мой профиль</a>
+        <a href="#">Мои объявления</a>
+        <a href="Favorites.html">Избранное</a>
+        <a href="#">Сообщения</a>
+        <a href="#">Настройки</a>
+        <div class="divider"></div>
+        <a href="#" class="logout">Выйти</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="page-header-inner">
+    <nav class="breadcrumb">
+      <a href="Home.html">Главная</a>
+      <span>→</span>
+      <span class="current">Каталог</span>
+    </nav>
+    <h1>Каталог автомобилей</h1>
+    <p>Найдите автомобиль своей мечты</p>
+  </div>
+</section>
+
+<section class="catalog-search-section">
+  <div class="catalog-search">
+    <div class="field wide">
+      <label for="searchQuery">Марка и модель</label>
+      <input type="text" id="searchQuery" placeholder="Например, Toyota Camry">
+    </div>
+    <div class="field">
+      <label for="searchCity">Город</label>
+      <select id="searchCity">
+        <option value="">Все города</option>
+        <option>Душанбе</option>
+        <option>Худжанд</option>
+        <option>Бохтар</option>
+        <option>Куляб</option>
+        <option>Истаравшан</option>
+        <option>Турсунзаде</option>
+        <option>Канибадам</option>
+        <option>Исфара</option>
+        <option>Пенджикент</option>
+        <option>Вахдат</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="priceFrom">Цена от, $</label>
+      <input type="number" id="priceFrom" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="priceTo">Цена до, $</label>
+      <input type="number" id="priceTo" placeholder="100000">
+    </div>
+    <div class="search-actions">
+      <button type="button" class="btn-primary">Найти</button>
+      <button type="button" class="btn-outline" id="resetSearchBtn">Сбросить</button>
+    </div>
+  </div>
+</section>
+
+<section class="categories">
+  <div class="section-header">
+    <h2 class="section-title"><span class="title-bar"></span>Категории автомобилей</h2>
+  </div>
+
+  <div class="categories-grid">
+    <a href="#" class="category-card">
+      <span class="category-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 13l1.5-4.5A2 2 0 0 1 6.4 7h11.2a2 2 0 0 1 1.9 1.5L21 13"/><rect x="2" y="13" width="20" height="5" rx="2"/><circle cx="7" cy="18.5" r="1.5"/><circle cx="17" cy="18.5" r="1.5"/></svg>
+      </span>
+      <span class="label">Легковые</span>
+    </a>
+
+    <a href="#" class="category-card">
+      <span class="category-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 12l1-5a2 2 0 0 1 2-1.6h12A2 2 0 0 1 20 7l1 5"/><rect x="2" y="12" width="20" height="6" rx="2"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
+      </span>
+      <span class="label">Внедорожники</span>
+    </a>
+
+    <a href="#" class="category-card">
+      <span class="category-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="9" rx="2"/><path d="M2 11h20"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+      </span>
+      <span class="label">Микроавтобусы</span>
+    </a>
+
+    <a href="#" class="category-card">
+      <span class="category-icon">
+        <svg viewBox="0 0 24 24"><rect x="1" y="9" width="13" height="7" rx="1"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="5.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+      </span>
+      <span class="label">Грузовые</span>
+    </a>
+
+    <a href="#" class="category-card">
+      <span class="category-icon">
+        <svg viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h7l2-5h-3l-2-3H8l-2 3"/><path d="M14 9.5h3"/></svg>
+      </span>
+      <span class="label">Мотоциклы</span>
+    </a>
+
+    <a href="#" class="category-card">
+      <span class="category-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="13" width="9" height="5" rx="1"/><circle cx="4.5" cy="20" r="1.5"/><circle cx="8.5" cy="20" r="1.5"/><path d="M11 14l6-5 3 1-4 4"/><path d="M16 9l2 5"/></svg>
+      </span>
+      <span class="label">Спецтехника</span>
+    </a>
+  </div>
+</section>
+
+<div class="catalog-layout">
+  <aside class="filters-panel">
+    <h2>Фильтры</h2>
+
+    <div class="filter-group">
+      <span class="group-label">Марка</span>
+      <div class="filter-checklist">
+        <label><input type="checkbox"> Toyota</label>
+        <label><input type="checkbox"> BMW</label>
+        <label><input type="checkbox"> Mercedes</label>
+        <label><input type="checkbox"> Hyundai</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Модель</span>
+      <div class="filter-checklist">
+        <label><input type="checkbox"> Camry</label>
+        <label><input type="checkbox"> Corolla</label>
+        <label><input type="checkbox"> E-Class</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Год выпуска</span>
+      <div class="filter-range">
+        <input type="number" placeholder="От">
+        <input type="number" placeholder="До">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Цена, $</span>
+      <div class="filter-range">
+        <input type="number" placeholder="От">
+        <input type="number" placeholder="До">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Город</span>
+      <select>
+        <option value="">Все города</option>
+        <option>Душанбе</option>
+        <option>Худжанд</option>
+        <option>Бохтар</option>
+        <option>Куляб</option>
+        <option>Истаравшан</option>
+        <option>Турсунзаде</option>
+        <option>Канибадам</option>
+        <option>Исфара</option>
+        <option>Пенджикент</option>
+        <option>Вахдат</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Пробег, км</span>
+      <div class="filter-range">
+        <input type="number" placeholder="От">
+        <input type="number" placeholder="До">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Коробка передач</span>
+      <select>
+        <option value="">Любая</option>
+        <option>Автомат</option>
+        <option>Механика</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Тип топлива</span>
+      <select>
+        <option value="">Любой</option>
+        <option>Бензин</option>
+        <option>Дизель</option>
+        <option>Газ</option>
+        <option>Гибрид</option>
+        <option>Электро</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Объём двигателя, л</span>
+      <select>
+        <option value="">Любой</option>
+        <option>1.5</option>
+        <option>2.0</option>
+        <option>2.5</option>
+        <option>3.0</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <span class="group-label">Привод</span>
+      <select>
+        <option value="">Любой</option>
+        <option>Передний</option>
+        <option>Задний</option>
+        <option>Полный</option>
+      </select>
+    </div>
+
+    <div class="filters-actions">
+      <button type="button" class="btn-primary">Применить фильтры</button>
+      <button type="button" class="btn-outline" id="clearFiltersBtn">Очистить</button>
+    </div>
+  </aside>
+
+  <div class="catalog-content">
+    <div class="listings-header">
+      <div class="listings-heading">
+        <h2>Все объявления</h2>
+        <p class="listings-count">Найдено 0 автомобилей</p>
+      </div>
+
+      <div class="listings-tools">
+        <select id="sortSelect">
+          <option value="new">Сначала новые</option>
+          <option value="cheap">Сначала дешевле</option>
+          <option value="expensive">Сначала дороже</option>
+        </select>
+
+        <div class="view-toggle">
+          <button type="button" class="active" id="gridViewBtn" title="Плитка">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+          </button>
+          <button type="button" id="listViewBtn" title="Список">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="3" rx="1"/><rect x="3" y="11" width="18" height="3" rx="1"/><rect x="3" y="18" width="18" height="3" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="listings-grid" id="listingsGrid">
+      <div class="listings-empty">
+        <p>Пока нет объявлений</p>
+        <span>Объявления появятся здесь после публикации</span>
+      </div>
+    </div>
+
+    <nav class="pagination">
+      <button type="button" aria-label="Предыдущая страница">←</button>
+      <button type="button" class="active">1</button>
+      <button type="button">2</button>
+      <button type="button">3</button>
+      <button type="button">4</button>
+      <button type="button">5</button>
+      <button type="button" aria-label="Следующая страница">→</button>
+    </nav>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-col">
+      <a href="Home.html" class="logo-text footer-logo">
+        <span class="logo-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M39 27.5 36.3 20c-.6-1.7-2.2-2.8-4-2.8H15.7c-1.8 0-3.4 1.1-4 2.8L9 27.5" stroke="#ff7a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="6" y="27" width="36" height="10" rx="4" stroke="#ff7a1a" stroke-width="2.5"/>
+            <circle cx="14.5" cy="37" r="3" fill="#ff7a1a"/>
+            <circle cx="33.5" cy="37" r="3" fill="#ff7a1a"/>
+            <path d="M9 31.5h30" stroke="#ff7a1a" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="logo-word"><span class="auto">Auto</span><span class="tj">Tj</span></span>
+      </a>
+      <p class="footer-tagline">Покупайте и продавайте автомобили быстро, безопасно и выгодно!</p>
+    </div>
+
+    <div class="footer-col">
+      <h3>Навигация</h3>
+      <ul>
+        <li><a href="Home.html">Главная</a></li>
+        <li><a href="Cotalog.html">Каталог автомобилей</a></li>
+        <li><a href="Favorites.html">Избранное</a></li>
+        <li><a href="CreateListing.html">Подать объявление</a></li>
+        <li><a href="#">Помощь</a></li>
+        <li><a href="#">О нас</a></li>
+        <li><a href="#">Контакты</a></li>
+        <li><a href="Rules.html">Правила сайта</a></li>
+        <li><a href="Privacy.html">Политика конфиденциальности</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>Контакты</h3>
+      <ul>
+        <li><a href="mailto:support@autotj.tj">support@autotj.tj</a></li>
+        <li><a href="tel:110081440">110081440</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>Создатель проекта</h3>
+      <p class="footer-creator-name">Обидов Мирзонурулло</p>
+      <p class="footer-creator-role">Создатель и разработчик AutoTj</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 AutoTj. Все права защищены.</p>
+  </div>
+</footer>
+
+<script type="module">
+  // @ts-nocheck
+  const profileBtn = document.getElementById('profileBtn');
+  const profileMenu = document.getElementById('profileMenu');
+  const bellBtn = document.getElementById('bellBtn');
+  const notifBadge = document.getElementById('notifBadge');
+  const catalogDropdown = document.getElementById('catalogDropdown');
+  const catalogToggle = catalogDropdown.querySelector('.dropdown-toggle');
+
+  profileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    profileMenu.classList.toggle('open');
+  });
+
+  bellBtn.addEventListener('click', () => {
+    notifBadge.style.display = 'none';
+  });
+
+  catalogToggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    catalogDropdown.classList.toggle('open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+      profileMenu.classList.remove('open');
+    }
+    if (!catalogDropdown.contains(e.target)) {
+      catalogDropdown.classList.remove('open');
+    }
+  });
+
+  document.getElementById('resetSearchBtn').addEventListener('click', () => {
+    document.getElementById('searchQuery').value = '';
+    document.getElementById('searchCity').value = '';
+    document.getElementById('priceFrom').value = '';
+    document.getElementById('priceTo').value = '';
+  });
+
+  document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+    document.querySelectorAll('.filters-panel input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+    document.querySelectorAll('.filters-panel input[type="number"]').forEach((input) => { input.value = ''; });
+    document.querySelectorAll('.filters-panel select').forEach((select) => { select.selectedIndex = 0; });
+  });
+
+  const gridViewBtn = document.getElementById('gridViewBtn');
+  const listViewBtn = document.getElementById('listViewBtn');
+
+  gridViewBtn.addEventListener('click', () => {
+    gridViewBtn.classList.add('active');
+    listViewBtn.classList.remove('active');
+  });
+
+  listViewBtn.addEventListener('click', () => {
+    listViewBtn.classList.add('active');
+    gridViewBtn.classList.remove('active');
+  });
+</script>
+
+</body>
+</html>

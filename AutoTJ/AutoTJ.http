@@ -1,0 +1,6 @@
+@AutoTJ_HostAddress = http://localhost:5252
+
+GET {{AutoTJ_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

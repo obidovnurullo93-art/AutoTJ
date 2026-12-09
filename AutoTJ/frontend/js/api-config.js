@@ -6,7 +6,11 @@
   var DEV_HOSTS = ['localhost', '127.0.0.1'];
   var DEV_API_ORIGIN = 'http://localhost:5252';
 
-  window.API_ORIGIN = DEV_HOSTS.indexOf(window.location.hostname) !== -1
-    ? DEV_API_ORIGIN
-    : window.location.origin;
+  // Открытие файла напрямую (двойной клик) даёт protocol "file:" и пустой
+  // hostname — location.origin в этом случае равен строке "null", а не
+  // реальному адресу, поэтому его нельзя использовать как fallback.
+  var isLocalDev = window.location.protocol === 'file:'
+    || DEV_HOSTS.indexOf(window.location.hostname) !== -1;
+
+  window.API_ORIGIN = isLocalDev ? DEV_API_ORIGIN : window.location.origin;
 })();

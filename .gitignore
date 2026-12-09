@@ -38,6 +38,11 @@ bld/
 # Uncomment if you have tasks that create the project's static files in wwwroot
 #wwwroot/
 
+# Файлы, загруженные пользователями (фото авто, аватары, вложения сообщений) —
+# не должны попадать в репозиторий ни как чужие персональные данные, ни как
+# непредсказуемо растущий бинарный мусор.
+AutoTJ/wwwroot/uploads/
+
 # Visual Studio 2017 auto generated files
 Generated\ Files/
 

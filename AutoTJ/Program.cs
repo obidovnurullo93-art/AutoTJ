@@ -118,11 +118,12 @@ builder.Services.AddCors(options =>
         }
         else
         {
-            policy.WithOrigins(
-                    "http://localhost:5173",
-                    "http://127.0.0.1:5173",
-                    "http://localhost:5500",
-                    "http://127.0.0.1:5500")
+            // Список разрешённых источников для продакшена задаётся конфигурацией
+            // (Cors:AllowedOrigins в appsettings.json или переменной окружения
+            // Cors__AllowedOrigins__0, __1, ...), а не зашит в код.
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
+            policy.WithOrigins(allowedOrigins)
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         }
@@ -175,16 +176,33 @@ app.UseRateLimiter();
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
 
-// Роль Admin нужна для доступа к просмотру обращений с формы "Напишите нам"
-// (api/contact). Сама выдача роли конкретному пользователю с адресом Smtp:AdminEmail
-// происходит в JwtService при каждом логине/регистрации — здесь только убеждаемся,
-// что роль существует в базе, иначе AddToRoleAsync там не сработает.
+// Роль Admin нужна для доступа к просмотру обращений с формы "Напишите нам" (api/contact).
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
     if (!await roleManager.RoleExistsAsync("Admin"))
     {
         await roleManager.CreateAsync(new IdentityRole<Guid>("Admin"));
+    }
+
+    // Однократный бутстрап первого администратора по e-mail из конфигурации
+    // (Smtp:AdminEmail). Выполняется только если в системе ещё нет ни одного
+    // администратора — после этого назначение больше никогда не происходит
+    // автоматически (в т.ч. при входе/регистрации других пользователей с этим же
+    // e-mail), поэтому обычный пользователь не может самостоятельно получить Admin.
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+    var existingAdmins = await userManager.GetUsersInRoleAsync("Admin");
+    if (existingAdmins.Count == 0)
+    {
+        var adminEmail = app.Configuration["Smtp:AdminEmail"];
+        if (!string.IsNullOrWhiteSpace(adminEmail))
+        {
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            if (adminUser is not null)
+            {
+                await userManager.AddToRoleAsync(adminUser, "Admin");
+            }
+        }
     }
 }
 

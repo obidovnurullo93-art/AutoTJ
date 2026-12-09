@@ -1,5 +1,5 @@
-using System.Security.Claims;
 using AutoTJ.DTOs.Favorites;
+using AutoTJ.Extensions;
 using AutoTJ.Services.Favorites;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,7 +21,7 @@ public class FavoritesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IReadOnlyCollection<FavoriteResponseDto>>> GetAll(CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -32,7 +32,7 @@ public class FavoritesController : ControllerBase
     [HttpGet("ids")]
     public async Task<ActionResult<IReadOnlyCollection<Guid>>> GetIds(CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -45,7 +45,7 @@ public class FavoritesController : ControllerBase
         FavoriteCreateDto dto,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -63,7 +63,7 @@ public class FavoritesController : ControllerBase
     [HttpDelete("{carId:guid}")]
     public async Task<IActionResult> Remove(Guid carId, CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -75,13 +75,5 @@ public class FavoritesController : ControllerBase
             FavoriteMutationStatus.NotFound => NotFound(),
             _ => NoContent()
         };
-    }
-
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-
-        return Guid.TryParse(value, out userId);
     }
 }

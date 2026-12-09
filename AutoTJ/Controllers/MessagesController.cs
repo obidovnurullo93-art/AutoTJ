@@ -1,6 +1,7 @@
-using System.Security.Claims;
 using AutoTJ.DTOs.Messages;
+using AutoTJ.Extensions;
 using AutoTJ.Services.Messages;
+using AutoTJ.Services.Uploads;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -12,22 +13,11 @@ namespace AutoTJ.Controllers;
 [Authorize]
 public class MessagesController : ControllerBase
 {
-    private static readonly Dictionary<string, string> AllowedImageExtensionsByContentType = new()
-    {
-        ["image/jpeg"] = ".jpg",
-        ["image/png"] = ".png",
-        ["image/webp"] = ".webp"
-    };
+    private static readonly IReadOnlyDictionary<string, string> AllowedImageExtensionsByContentType =
+        UploadedFileStorage.ImageExtensionsByContentType;
 
-    private static readonly Dictionary<string, string> AllowedAudioExtensionsByContentType = new()
-    {
-        ["audio/webm"] = ".webm",
-        ["audio/ogg"] = ".ogg",
-        ["audio/mp4"] = ".m4a",
-        ["audio/mpeg"] = ".mp3",
-        ["audio/wav"] = ".wav",
-        ["audio/x-wav"] = ".wav"
-    };
+    private static readonly IReadOnlyDictionary<string, string> AllowedAudioExtensionsByContentType =
+        UploadedFileStorage.AudioExtensionsByContentType;
 
     private const long MaxImageSizeBytes = 10 * 1024 * 1024;
     private const long MaxAudioSizeBytes = 15 * 1024 * 1024;
@@ -46,7 +36,7 @@ public class MessagesController : ControllerBase
     public async Task<ActionResult<IReadOnlyCollection<ConversationSummaryDto>>> GetConversations(
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -60,7 +50,7 @@ public class MessagesController : ControllerBase
         Guid otherUserId,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -75,7 +65,7 @@ public class MessagesController : ControllerBase
         SendMessageDto dto,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -132,8 +122,8 @@ public class MessagesController : ControllerBase
         }
 
         var subfolder = isVoice ? "voice" : "images";
+        var urlPrefix = isVoice ? UploadedFileStorage.MessageVoiceUrlPrefix : UploadedFileStorage.MessageImagesUrlPrefix;
         var uploadsDirectory = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", "messages", subfolder);
-        Directory.CreateDirectory(uploadsDirectory);
 
         var urls = new List<string>();
         try
@@ -141,13 +131,9 @@ public class MessagesController : ControllerBase
             foreach (var file in files)
             {
                 var extension = allowedExtensions[file.ContentType];
-                var fileName = $"{Guid.NewGuid()}{extension}";
-                var filePath = Path.Combine(uploadsDirectory, fileName);
+                var fileName = await UploadedFileStorage.SaveAsync(file, uploadsDirectory, extension, cancellationToken);
 
-                await using var stream = new FileStream(filePath, FileMode.Create);
-                await file.CopyToAsync(stream, cancellationToken);
-
-                urls.Add($"/uploads/messages/{subfolder}/{fileName}");
+                urls.Add($"{urlPrefix}{fileName}");
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -156,13 +142,5 @@ public class MessagesController : ControllerBase
         }
 
         return Ok(new MessageAttachmentUploadResponseDto { Urls = urls });
-    }
-
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-
-        return Guid.TryParse(value, out userId);
     }
 }

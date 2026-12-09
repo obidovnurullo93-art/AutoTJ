@@ -1,3 +1,4 @@
+using AutoTJ.DTOs;
 using AutoTJ.DTOs.Cars;
 using AutoTJ.Entities;
 using AutoTJ.Repositories;
@@ -14,12 +15,18 @@ public class CarService : ICarService
         _carRepository = carRepository;
     }
 
-    public async Task<IReadOnlyCollection<CarResponseDto>> GetPublishedAsync(
+    public async Task<PagedResult<CarResponseDto>> GetPublishedAsync(
         CarSearchQuery query,
         CancellationToken cancellationToken)
     {
-        var cars = await _carRepository.GetPublishedAsync(query, cancellationToken);
-        return cars.Select(car => ToResponse(car)).ToArray();
+        var result = await _carRepository.GetPublishedAsync(query, cancellationToken);
+        return new PagedResult<CarResponseDto>
+        {
+            Items = result.Items.Select(car => ToResponse(car)).ToArray(),
+            TotalCount = result.TotalCount,
+            Page = result.Page,
+            PageSize = result.PageSize
+        };
     }
 
     public async Task<CarFilterOptionsDto> GetFilterOptionsAsync(string? brand, CancellationToken cancellationToken)
@@ -166,6 +173,14 @@ public class CarService : ICarService
         ModerationStatus status,
         CancellationToken cancellationToken)
     {
+        // Enum приходит из JSON-тела запроса: JsonStringEnumConverter по умолчанию
+        // допускает и числовые значения, поэтому значение, не описанное в ModerationStatus
+        // (например, 99), иначе было бы молча сохранено в базу как недопустимый статус.
+        if (!Enum.IsDefined(status))
+        {
+            return CarMutationResult.InvalidStatus();
+        }
+
         var car = await _carRepository.GetByIdAsync(carId, cancellationToken);
         if (car is null)
         {
@@ -187,18 +202,28 @@ public class CarService : ICarService
         return CarMutationResult.Success(ToResponse(car, message));
     }
 
-    public async Task<CarMutationStatus> DeleteAsync(Guid userId, Guid carId, CancellationToken cancellationToken)
+    public async Task<CarMutationResult> DeleteAsync(Guid userId, Guid carId, CancellationToken cancellationToken)
     {
         var car = await _carRepository.GetByIdAsync(carId, cancellationToken);
         if (car is null)
         {
-            return CarMutationStatus.NotFound;
+            return CarMutationResult.NotFound();
         }
 
         if (car.UserId != userId)
         {
-            return CarMutationStatus.Forbidden;
+            return CarMutationResult.Forbidden();
         }
+
+        // Проверяем переписку по объявлению заранее, а не полагаемся только на
+        // DbUpdateException от DeleteBehavior.Restrict — так ошибка возвращается
+        // пользователю предсказуемо, без обращения к базе "наугад".
+        if (await _carRepository.HasRelatedMessagesAsync(carId, cancellationToken))
+        {
+            return CarMutationResult.HasRelatedMessages();
+        }
+
+        var imageUrls = car.Images.Select(image => image.ImageUrl).ToArray();
 
         _carRepository.Remove(car);
 
@@ -208,12 +233,12 @@ public class CarService : ICarService
         }
         catch (DbUpdateException)
         {
-            // История переписки по объявлению (Message.CarId) защищена DeleteBehavior.Restrict —
-            // сообщения не должны исчезать молча вместе с удалённым объявлением.
-            return CarMutationStatus.HasRelatedMessages;
+            // Запасной случай (например, гонка с новым сообщением между проверкой выше
+            // и сохранением) — переписка всё равно защищена DeleteBehavior.Restrict.
+            return CarMutationResult.HasRelatedMessages();
         }
 
-        return CarMutationStatus.Success;
+        return CarMutationResult.Deleted(imageUrls);
     }
 
     private static void AddImages(Car car, IEnumerable<string> imageUrls)

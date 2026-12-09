@@ -1,3 +1,4 @@
+using AutoTJ.DTOs;
 using AutoTJ.DTOs.Cars;
 using AutoTJ.Entities;
 
@@ -5,7 +6,7 @@ namespace AutoTJ.Repositories;
 
 public interface ICarRepository
 {
-    Task<IReadOnlyCollection<Car>> GetPublishedAsync(CarSearchQuery query, CancellationToken cancellationToken);
+    Task<PagedResult<Car>> GetPublishedAsync(CarSearchQuery query, CancellationToken cancellationToken);
 
     Task<IReadOnlyCollection<string>> GetDistinctBrandsAsync(CancellationToken cancellationToken);
 
@@ -20,6 +21,8 @@ public interface ICarRepository
     Task<Car?> GetPublishedByIdAsync(Guid id, CancellationToken cancellationToken);
 
     Task<Car?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<bool> HasRelatedMessagesAsync(Guid carId, CancellationToken cancellationToken);
 
     Task IncrementViewCountAsync(Guid id, CancellationToken cancellationToken);
 

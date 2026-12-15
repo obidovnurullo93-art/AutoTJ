@@ -64,7 +64,7 @@ public class ProfileController : ControllerBase
 
     [HttpPost("me/avatar")]
     [RequestSizeLimit(10_000_000)]
-    public async Task<ActionResult<AvatarUploadResponseDto>> UploadAvatar([FromForm] IFormFile file)
+    public async Task<ActionResult<AvatarUploadResponseDto>> UploadAvatar(IFormFile file)
     {
         var user = await GetCurrentUserAsync();
         if (user is null)

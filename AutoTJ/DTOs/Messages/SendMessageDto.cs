@@ -16,5 +16,6 @@ public class SendMessageDto
     [MaxLength(2000)]
     public string? Text { get; set; }
 
+    [MaxLength(5)]
     public List<string> AttachmentUrls { get; set; } = [];
 }

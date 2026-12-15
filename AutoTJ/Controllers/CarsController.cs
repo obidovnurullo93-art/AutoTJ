@@ -135,6 +135,11 @@ public class CarsController : ControllerBase
         [FromForm] List<IFormFile> files,
         CancellationToken cancellationToken)
     {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
         if (files is null || files.Count == 0)
         {
             return BadRequest(new { message = "Не выбраны файлы для загрузки." });
@@ -176,6 +181,11 @@ public class CarsController : ControllerBase
             return new EmptyResult();
         }
 
+        // Фиксируем принадлежность файлов текущему пользователю — без этой записи
+        // CreateAsync/UpdateAsync не смогут подтвердить, что фотографию с этим URL
+        // загрузил именно он (см. CarService.AreImagesOwnedByUserAsync).
+        await _carService.RegisterUploadedImagesAsync(userId, urls, cancellationToken);
+
         return Ok(new CarImageUploadResponseDto { Urls = urls });
     }
 
@@ -192,9 +202,13 @@ public class CarsController : ControllerBase
 
         try
         {
-            var car = await _carService.CreateAsync(userId, dto, cancellationToken);
+            var result = await _carService.CreateAsync(userId, dto, cancellationToken);
 
-            return CreatedAtAction(nameof(GetById), new { id = car.Id }, car);
+            return result.Status switch
+            {
+                CarMutationStatus.InvalidImages => BadRequest(new { message = "Недопустимая ссылка на фотографию." }),
+                _ => CreatedAtAction(nameof(GetById), new { id = result.Car!.Id }, result.Car)
+            };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -229,6 +243,7 @@ public class CarsController : ControllerBase
             {
                 CarMutationStatus.NotFound => NotFound(),
                 CarMutationStatus.Forbidden => Forbid(),
+                CarMutationStatus.InvalidImages => BadRequest(new { message = "Недопустимая ссылка на фотографию." }),
                 _ => Ok(result.Car)
             };
         }

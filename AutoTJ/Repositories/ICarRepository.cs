@@ -31,4 +31,14 @@ public interface ICarRepository
     void Remove(Car car);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Из переданных имён файлов возвращает только те, что были загружены именно
+    /// этим пользователем (см. <see cref="UploadedCarImage"/>) — используется, чтобы
+    /// запретить добавление в объявление фотографии, загруженной другим пользователем.
+    /// </summary>
+    Task<IReadOnlyCollection<string>> GetOwnedUploadedImageFileNamesAsync(
+        Guid userId, IReadOnlyCollection<string> fileNames, CancellationToken cancellationToken);
+
+    Task AddUploadedImagesAsync(IEnumerable<UploadedCarImage> images, CancellationToken cancellationToken);
 }

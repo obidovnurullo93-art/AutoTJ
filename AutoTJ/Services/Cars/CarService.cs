@@ -2,6 +2,7 @@ using AutoTJ.DTOs;
 using AutoTJ.DTOs.Cars;
 using AutoTJ.Entities;
 using AutoTJ.Repositories;
+using AutoTJ.Services.Uploads;
 using Microsoft.EntityFrameworkCore;
 
 namespace AutoTJ.Services.Cars;
@@ -67,8 +68,14 @@ public class CarService : ICarService
         return ToResponse(car);
     }
 
-    public async Task<CarResponseDto> CreateAsync(Guid userId, CreateCarDto dto, CancellationToken cancellationToken)
+    public async Task<CarMutationResult> CreateAsync(Guid userId, CreateCarDto dto, CancellationToken cancellationToken)
     {
+        var imageUrls = dto.Images.Where(url => !string.IsNullOrWhiteSpace(url)).ToArray();
+        if (!await AreImagesOwnedByUserAsync(userId, imageUrls, cancellationToken))
+        {
+            return CarMutationResult.InvalidImages();
+        }
+
         // UserId приходит не от клиента: берём его из JWT-токена.
         // Объявления публикуются автоматически сразу после создания.
         var car = new Car
@@ -93,12 +100,12 @@ public class CarService : ICarService
             CreatedAt = DateTime.UtcNow
         };
 
-        AddImages(car, dto.Images);
+        AddImages(car, imageUrls);
 
         await _carRepository.AddAsync(car, cancellationToken);
         await _carRepository.SaveChangesAsync(cancellationToken);
 
-        return ToResponse(car, "Объявление успешно опубликовано");
+        return CarMutationResult.Success(ToResponse(car, "Объявление успешно опубликовано"));
     }
 
     public async Task<CarMutationResult> GetForEditAsync(Guid userId, Guid carId, CancellationToken cancellationToken)
@@ -136,6 +143,12 @@ public class CarService : ICarService
             return CarMutationResult.Forbidden();
         }
 
+        var imageUrls = dto.Images.Where(url => !string.IsNullOrWhiteSpace(url)).ToArray();
+        if (!await AreImagesOwnedByUserAsync(userId, imageUrls, cancellationToken))
+        {
+            return CarMutationResult.InvalidImages();
+        }
+
         car.Brand = dto.Brand.Trim();
         car.Model = dto.Model.Trim();
         car.Year = dto.Year;
@@ -154,7 +167,7 @@ public class CarService : ICarService
         var previousImageUrls = car.Images.Select(image => image.ImageUrl).ToHashSet();
 
         car.Images.Clear();
-        AddImages(car, dto.Images);
+        AddImages(car, imageUrls);
 
         await _carRepository.SaveChangesAsync(cancellationToken);
 
@@ -258,6 +271,63 @@ public class CarService : ICarService
             car.Images.Add(new CarImage { ImageUrl = url.Trim(), IsMain = isFirst });
             isFirst = false;
         }
+    }
+
+    public async Task RegisterUploadedImagesAsync(
+        Guid userId, IReadOnlyCollection<string> imageUrls, CancellationToken cancellationToken)
+    {
+        if (imageUrls.Count == 0)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var images = imageUrls
+            .Select(url => Path.GetFileName(url))
+            .Where(fileName => !string.IsNullOrEmpty(fileName))
+            .Select(fileName => new UploadedCarImage
+            {
+                Id = Guid.NewGuid(),
+                FileName = fileName!,
+                UserId = userId,
+                CreatedAt = now
+            });
+
+        await _carRepository.AddUploadedImagesAsync(images, cancellationToken);
+        await _carRepository.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Запрещает как внешние/произвольные URL (формат должен совпадать с тем, что
+    /// реально создаёт /api/cars/images — см. <see cref="UploadedFileStorage.IsValidUploadUrl"/>),
+    /// так и чужие фотографии: GUID в имени файла — это просто случайное имя, он сам по
+    /// себе не доказывает, что файл загрузил именно этот пользователь, поэтому
+    /// принадлежность дополнительно проверяется по записям <see cref="UploadedCarImage"/>,
+    /// которые делает RegisterUploadedImagesAsync в момент загрузки файла на диск.
+    /// </summary>
+    private async Task<bool> AreImagesOwnedByUserAsync(
+        Guid userId, IReadOnlyCollection<string> imageUrls, CancellationToken cancellationToken)
+    {
+        if (imageUrls.Count == 0)
+        {
+            return true;
+        }
+
+        var allowedExtensions = UploadedFileStorage.ImageExtensionsByContentType.Values.ToArray();
+        if (imageUrls.Any(url => !UploadedFileStorage.IsValidUploadUrl(url, UploadedFileStorage.CarImagesUrlPrefix, allowedExtensions)))
+        {
+            return false;
+        }
+
+        var fileNames = imageUrls
+            .Select(url => Path.GetFileName(url)!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var ownedFileNames = await _carRepository.GetOwnedUploadedImageFileNamesAsync(userId, fileNames, cancellationToken);
+        var ownedSet = new HashSet<string>(ownedFileNames, StringComparer.OrdinalIgnoreCase);
+
+        return fileNames.All(ownedSet.Contains);
     }
 
     public static CarResponseDto ToResponse(Car car, string? message = null)

@@ -16,6 +16,8 @@ public record CarMutationResult(
 
     public static CarMutationResult InvalidStatus() => new(CarMutationStatus.InvalidStatus);
 
+    public static CarMutationResult InvalidImages() => new(CarMutationStatus.InvalidImages);
+
     public static CarMutationResult Deleted(IReadOnlyCollection<string> removedImageUrls) =>
         new(CarMutationStatus.Success, RemovedImageUrls: removedImageUrls);
 

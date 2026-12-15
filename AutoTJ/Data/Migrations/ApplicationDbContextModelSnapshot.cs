@@ -257,6 +257,32 @@ namespace AutoTJ.Data.Migrations
                     b.ToTable("MessageAttachments");
                 });
 
+            modelBuilder.Entity("AutoTJ.Entities.UploadedCarImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileName")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UploadedCarImages");
+                });
+
             modelBuilder.Entity("AutoTJ.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -539,6 +565,15 @@ namespace AutoTJ.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Message");
+                });
+
+            modelBuilder.Entity("AutoTJ.Entities.UploadedCarImage", b =>
+                {
+                    b.HasOne("AutoTJ.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

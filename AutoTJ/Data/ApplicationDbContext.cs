@@ -24,6 +24,8 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<Guid>, 
 
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
+    public DbSet<UploadedCarImage> UploadedCarImages => Set<UploadedCarImage>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -118,5 +120,15 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<Guid>, 
             .Property(message => message.Status)
             .HasConversion<string>()
             .HasDefaultValue(ContactMessageStatus.New);
+
+        builder.Entity<UploadedCarImage>()
+            .HasIndex(image => image.FileName)
+            .IsUnique();
+
+        builder.Entity<UploadedCarImage>()
+            .HasOne<User>()
+            .WithMany()
+            .HasForeignKey(image => image.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

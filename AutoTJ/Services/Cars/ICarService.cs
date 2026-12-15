@@ -14,7 +14,7 @@ public interface ICarService
 
     Task<CarResponseDto?> GetPublishedByIdAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<CarResponseDto> CreateAsync(Guid userId, CreateCarDto dto, CancellationToken cancellationToken);
+    Task<CarMutationResult> CreateAsync(Guid userId, CreateCarDto dto, CancellationToken cancellationToken);
 
     Task<CarMutationResult> GetForEditAsync(Guid userId, Guid carId, CancellationToken cancellationToken);
 
@@ -23,4 +23,11 @@ public interface ICarService
     Task<CarMutationResult> UpdateStatusAsync(Guid userId, Guid carId, ModerationStatus status, CancellationToken cancellationToken);
 
     Task<CarMutationResult> DeleteAsync(Guid userId, Guid carId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Фиксирует, что файлы с данными URL были только что загружены этим
+    /// пользователем через /api/cars/images — без этой записи CreateAsync/UpdateAsync
+    /// не смогут подтвердить принадлежность фотографии при добавлении её в объявление.
+    /// </summary>
+    Task RegisterUploadedImagesAsync(Guid userId, IReadOnlyCollection<string> imageUrls, CancellationToken cancellationToken);
 }

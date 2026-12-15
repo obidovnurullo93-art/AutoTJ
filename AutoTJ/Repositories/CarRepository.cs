@@ -257,4 +257,19 @@ public class CarRepository : ICarRepository
     {
         return _dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyCollection<string>> GetOwnedUploadedImageFileNamesAsync(
+        Guid userId, IReadOnlyCollection<string> fileNames, CancellationToken cancellationToken)
+    {
+        return await _dbContext.UploadedCarImages
+            .AsNoTracking()
+            .Where(image => image.UserId == userId && fileNames.Contains(image.FileName))
+            .Select(image => image.FileName)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task AddUploadedImagesAsync(IEnumerable<UploadedCarImage> images, CancellationToken cancellationToken)
+    {
+        await _dbContext.UploadedCarImages.AddRangeAsync(images, cancellationToken);
+    }
 }

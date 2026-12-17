@@ -1,3 +1,4 @@
+using AutoTJ.DTOs;
 using AutoTJ.DTOs.Cars;
 using AutoTJ.Entities;
 
@@ -5,7 +6,7 @@ namespace AutoTJ.Services.Cars;
 
 public interface ICarService
 {
-    Task<IReadOnlyCollection<CarResponseDto>> GetPublishedAsync(CarSearchQuery query, CancellationToken cancellationToken);
+    Task<PagedResult<CarResponseDto>> GetPublishedAsync(CarSearchQuery query, CancellationToken cancellationToken);
 
     Task<CarFilterOptionsDto> GetFilterOptionsAsync(string? brand, CancellationToken cancellationToken);
 
@@ -21,5 +22,5 @@ public interface ICarService
 
     Task<CarMutationResult> UpdateStatusAsync(Guid userId, Guid carId, ModerationStatus status, CancellationToken cancellationToken);
 
-    Task<CarMutationStatus> DeleteAsync(Guid userId, Guid carId, CancellationToken cancellationToken);
+    Task<CarMutationResult> DeleteAsync(Guid userId, Guid carId, CancellationToken cancellationToken);
 }

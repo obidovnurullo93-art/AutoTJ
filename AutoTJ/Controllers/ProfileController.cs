@@ -1,6 +1,7 @@
-using System.Security.Claims;
 using AutoTJ.DTOs.Users;
 using AutoTJ.Entities;
+using AutoTJ.Extensions;
+using AutoTJ.Services.Uploads;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -13,12 +14,8 @@ namespace AutoTJ.Controllers;
 [Authorize]
 public class ProfileController : ControllerBase
 {
-    private static readonly Dictionary<string, string> AllowedAvatarExtensionsByContentType = new()
-    {
-        ["image/jpeg"] = ".jpg",
-        ["image/png"] = ".png",
-        ["image/webp"] = ".webp"
-    };
+    private static readonly IReadOnlyDictionary<string, string> AllowedAvatarExtensionsByContentType =
+        UploadedFileStorage.ImageExtensionsByContentType;
 
     private const long MaxAvatarSizeBytes = 5 * 1024 * 1024;
 
@@ -91,28 +88,21 @@ public class ProfileController : ControllerBase
         }
 
         var uploadsDirectory = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", "avatars");
-        Directory.CreateDirectory(uploadsDirectory);
-
-        var fileName = $"{Guid.NewGuid()}{extension}";
+        var fileName = await UploadedFileStorage.SaveAsync(file, uploadsDirectory, extension, CancellationToken.None);
         var filePath = Path.Combine(uploadsDirectory, fileName);
-
-        await using (var stream = new FileStream(filePath, FileMode.Create))
-        {
-            await file.CopyToAsync(stream);
-        }
 
         var previousAvatarPath = ResolveAvatarPhysicalPath(user.AvatarUrl);
 
-        user.AvatarUrl = $"/uploads/avatars/{fileName}";
+        user.AvatarUrl = $"{UploadedFileStorage.AvatarsUrlPrefix}{fileName}";
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
             // Загруженный файл не привязан к профилю — не оставляем его на диске.
-            DeleteFileIfExists(filePath);
+            UploadedFileStorage.DeleteIfExists(filePath);
             return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
         }
 
-        DeleteFileIfExists(previousAvatarPath);
+        UploadedFileStorage.DeleteIfExists(previousAvatarPath);
 
         return Ok(new AvatarUploadResponseDto { Url = user.AvatarUrl });
     }
@@ -135,14 +125,14 @@ public class ProfileController : ControllerBase
             return BadRequest(new { errors = result.Errors.Select(e => e.Description) });
         }
 
-        DeleteFileIfExists(avatarPath);
+        UploadedFileStorage.DeleteIfExists(avatarPath);
 
         return NoContent();
     }
 
     private async Task<User?> GetCurrentUserAsync()
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return null;
         }
@@ -150,40 +140,16 @@ public class ProfileController : ControllerBase
         return await _userManager.FindByIdAsync(userId.ToString());
     }
 
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-
-        return Guid.TryParse(value, out userId);
-    }
-
     private string? ResolveAvatarPhysicalPath(string? avatarUrl)
     {
-        if (string.IsNullOrWhiteSpace(avatarUrl))
-        {
-            return null;
-        }
-
-        var relative = avatarUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-        return Path.Combine(_webHostEnvironment.WebRootPath, relative);
-    }
-
-    private static void DeleteFileIfExists(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path))
-        {
-            return;
-        }
-
-        try
-        {
-            System.IO.File.Delete(path);
-        }
-        catch (IOException)
-        {
-            // Файл может быть временно занят — это не критично для смены аватара.
-        }
+        return UploadedFileStorage.TryResolvePhysicalPath(
+            avatarUrl,
+            UploadedFileStorage.AvatarsUrlPrefix,
+            AllowedAvatarExtensionsByContentType.Values.ToArray(),
+            _webHostEnvironment.WebRootPath,
+            out var fullPath)
+            ? fullPath
+            : null;
     }
 
     private static UserProfileResponseDto ToResponse(User user)

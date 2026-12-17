@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="js/api-config.js"></script>
 <title>AutoTJ — Избранные автомобили</title>
 <style>
 :root{--navy:#142B4A;--navy-light:#1d3b63;--orange:#FF8A00;--orange-dark:#e67800;--bg:#f4f5f7;--line:#e4e9ef;--muted:#758196;--white:#fff}*{box-sizing:border-box}body{margin:0;color:#182842;background:var(--bg);font-family:"Segoe UI",Arial,sans-serif}a{text-decoration:none;color:inherit}button{font:inherit;cursor:pointer}header{height:70px;padding:0 24px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #0003}.logo{display:flex;align-items:center;gap:8px;color:#fff}.logo svg{width:35px;height:35px}.logo strong{font-size:28px}.logo strong span{color:var(--orange)}nav{display:flex;flex:1;justify-content:center}nav ul{display:flex;gap:30px;margin:0;padding:0;list-style:none}nav li{height:70px;display:flex;align-items:center}nav a{color:#fff;font-size:15px;white-space:nowrap}nav a:hover,nav a.active{color:var(--orange)}.header-actions{display:flex;align-items:center;gap:14px}.add{padding:10px 17px;border-radius:7px;background:var(--orange);color:#fff;font-size:14px;font-weight:700}.add:hover{background:var(--orange-dark)}.profile-wrap{position:relative}.profile-button{width:40px;height:40px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-weight:700}.profile-menu{display:none;position:absolute;right:0;top:50px;z-index:5;min-width:180px;padding:7px 0;border-radius:9px;background:#fff;box-shadow:0 8px 24px #0003}.profile-menu.open{display:flex;flex-direction:column}.profile-menu a{padding:9px 16px;font-size:14px}.profile-menu a:hover{background:#fff3e8;color:var(--orange-dark)}
@@ -19,7 +20,6 @@
 // @ts-nocheck
 const profileButton=document.getElementById('profileButton'),profileMenu=document.getElementById('profileMenu');profileButton.onclick=()=>profileMenu.classList.toggle('open');document.addEventListener('click',event=>{if(!event.target.closest('.profile-wrap'))profileMenu.classList.remove('open')});
 
-const API_ORIGIN='http://localhost:5252';
 const API_BASE=`${API_ORIGIN}/api`;
 const FAVORITES_API=`${API_BASE}/favorites`;
 

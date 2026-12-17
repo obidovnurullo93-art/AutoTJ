@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="js/api-config.js"></script>
 <title>AutoTJ — Карточка автомобиля</title>
 <style>
 :root{--navy:#0b1f3f;--navy-light:#122a52;--orange:#ff7a1a;--orange-dark:#e8690d;--bg:#f4f5f7;--text:#1a1a1a;--muted:#6d7480;--white:#fff}
@@ -107,7 +108,6 @@ header{height:70px;padding:0 24px;background:var(--navy);display:flex;align-item
     // @ts-nocheck
     const profileButton=document.getElementById('profileBtn');const profileMenu=document.getElementById('profileMenu');profileButton.onclick=()=>profileMenu.classList.toggle('open');document.addEventListener('click',event=>{if(!event.target.closest('.profile-wrap'))profileMenu.classList.remove('open')});
 
-    const API_ORIGIN='http://localhost:5252';
     const API_BASE=`${API_ORIGIN}/api`;
     const FAVORITES_API=`${API_BASE}/favorites`;
     const notFoundState=document.getElementById('notFoundState');

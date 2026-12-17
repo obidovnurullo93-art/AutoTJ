@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/api-config.js"></script>
   <title>AutoTJ — Вход в аккаунт</title>
   <style>
     :root{--navy:#0b1f3f;--navy-light:#122a52;--orange:#ff7a1a;--orange-dark:#e8690d;--sky:#eaf6ff;--muted:#718096}
@@ -49,7 +50,7 @@
     const password=document.getElementById('password');
     const togglePassword=document.getElementById('togglePassword');
     togglePassword.addEventListener('click',()=>{const visible=password.type==='text';password.type=visible?'password':'text';togglePassword.textContent=visible?'◉':'◌';togglePassword.setAttribute('aria-label',visible?'Показать пароль':'Скрыть пароль')});
-     document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,status=document.getElementById('status');if(!form.checkValidity())return;status.className='status';status.textContent='Выполняется вход...';try{const response=await fetch('http://localhost:5252/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.login.value,password:form.password.value,rememberMe:form.remember.checked})}),result=await response.json().catch(()=>null);if(!response.ok)throw new Error(result?.message||'Не удалось выполнить вход.');localStorage.setItem('autotj_token',result.token);localStorage.setItem('autotj_user',JSON.stringify({userId:result.userId,email:result.email,firstName:result.firstName,lastName:result.lastName}));status.className='status success';status.textContent='Вход выполнен. Открываем личный кабинет...';setTimeout(()=>window.location.href='Profile.html',700)}catch(error){status.className='status';status.textContent=error.message||'Ошибка входа.'}});
+     document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,status=document.getElementById('status');if(!form.checkValidity())return;status.className='status';status.textContent='Выполняется вход...';try{const response=await fetch(`${API_ORIGIN}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.login.value,password:form.password.value,rememberMe:form.remember.checked})}),result=await response.json().catch(()=>null);if(!response.ok)throw new Error(result?.message||'Не удалось выполнить вход.');localStorage.setItem('autotj_token',result.token);localStorage.setItem('autotj_user',JSON.stringify({userId:result.userId,email:result.email,firstName:result.firstName,lastName:result.lastName}));status.className='status success';status.textContent='Вход выполнен. Открываем личный кабинет...';setTimeout(()=>window.location.href='Profile.html',700)}catch(error){status.className='status';status.textContent=error.message||'Ошибка входа.'}});
   </script>
 </body>
 </html>

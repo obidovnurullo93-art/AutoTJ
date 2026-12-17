@@ -24,6 +24,14 @@ public class ContactController : ControllerBase
         CreateContactMessageDto dto,
         CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(dto.Name)
+            || string.IsNullOrWhiteSpace(dto.Email)
+            || string.IsNullOrWhiteSpace(dto.Subject)
+            || string.IsNullOrWhiteSpace(dto.Text))
+        {
+            return BadRequest(new { message = "Заполните все обязательные поля обращения." });
+        }
+
         if (!string.IsNullOrEmpty(dto.Website))
         {
             // Honeypot-поле заполнено — это бот. Отвечаем "успехом", ничего не сохраняя

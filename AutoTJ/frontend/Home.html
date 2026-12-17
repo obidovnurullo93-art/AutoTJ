@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="js/api-config.js"></script>
 <title>AutoTJ — Главная</title>
 <style>
   :root {
@@ -1222,7 +1223,6 @@
     });
   });
 
-  const API_ORIGIN = 'http://localhost:5252';
   const API_BASE = `${API_ORIGIN}/api`;
   const FAVORITES_API = `${API_BASE}/favorites`;
   let favoriteCarIds = new Set();
@@ -1311,9 +1311,10 @@
   async function loadPopularCars() {
     const popularGrid = document.getElementById('popularGrid');
     try {
-      const response = await fetch(`${API_BASE}/cars`);
+      const response = await fetch(`${API_BASE}/cars?pageSize=8`);
       if (!response.ok) throw new Error('Не удалось загрузить объявления.');
-      const cars = await response.json();
+      const data = await response.json();
+      const cars = data.items || [];
       if (!cars.length) return;
       popularGrid.innerHTML = cars.slice(0, 8).map(popularCardHtml).join('');
       popularGrid.addEventListener('click', (event) => {

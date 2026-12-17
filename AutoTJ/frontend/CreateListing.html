@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/api-config.js"></script>
   <title>AutoTJ — Подать объявление</title>
   <style>
     :root{--navy:#0b1f3f;--navy-light:#122a52;--orange:#ff7a1a;--orange-dark:#e8690d;--bg:#f4f7fb;--line:#dce7f0;--muted:#718096;--sky:#f1f9ff}
@@ -60,7 +61,6 @@
     if(!localStorage.getItem('autotj_user')){window.location.replace('Register.html')}
 
     const editId=new URLSearchParams(window.location.search).get('id');
-    const API_ORIGIN='http://localhost:5252';
     const API_BASE=`${API_ORIGIN}/api`;
     const MAX_PHOTOS=8;
     const MAX_PHOTO_SIZE=10*1024*1024;

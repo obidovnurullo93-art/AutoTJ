@@ -13,4 +13,11 @@ public record CarMutationResult(
     public static CarMutationResult NotFound() => new(CarMutationStatus.NotFound);
 
     public static CarMutationResult Forbidden() => new(CarMutationStatus.Forbidden);
+
+    public static CarMutationResult InvalidStatus() => new(CarMutationStatus.InvalidStatus);
+
+    public static CarMutationResult Deleted(IReadOnlyCollection<string> removedImageUrls) =>
+        new(CarMutationStatus.Success, RemovedImageUrls: removedImageUrls);
+
+    public static CarMutationResult HasRelatedMessages() => new(CarMutationStatus.HasRelatedMessages);
 }

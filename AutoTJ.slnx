@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="AutoTJ/AutoTJ.csproj" />
+  <Project Path="AutoTJ.Tests/AutoTJ.Tests.csproj" />
 </Solution>

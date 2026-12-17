@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="js/api-config.js"></script>
 <title>AutoTJ — Каталог автомобилей</title>
 <style>
   :root {
@@ -1497,8 +1498,7 @@
     gridViewBtn.classList.remove('active');
   });
 
-  const API_BASE = 'http://localhost:5252/api';
-  const API_ORIGIN = 'http://localhost:5252';
+  const API_BASE = `${API_ORIGIN}/api`;
   const listingsGrid = document.getElementById('listingsGrid');
   const listingsCount = document.getElementById('listingsCount');
   function resolveImageUrl(url) {
@@ -1622,6 +1622,9 @@
   };
 
   let lastCars = [];
+  let currentPage = 1;
+  const PAGE_SIZE = 12;
+  const paginationNav = document.querySelector('nav.pagination');
 
   function numOrNull(value) {
     if (value === '' || value === null || value === undefined) return null;
@@ -1654,20 +1657,31 @@
     } else {
       listingsGrid.innerHTML = cars.map(carCardHtml).join('');
     }
-    listingsCount.textContent = `Найдено ${cars.length} ${cars.length === 1 ? 'автомобиль' : 'автомобилей'}`;
   }
 
-  function applySortAndRender(cars) {
-    const sortMode = document.getElementById('sortSelect').value;
-    const sorted = cars.slice();
-    if (sortMode === 'cheap') {
-      sorted.sort((a, b) => Number(a.price) - Number(b.price));
-    } else if (sortMode === 'expensive') {
-      sorted.sort((a, b) => Number(b.price) - Number(a.price));
-    } else {
-      sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  // Сортировка выполняется на сервере (параметр sortBy), т.к. список больше не
+  // загружается целиком — client-side sort видел бы только текущую страницу.
+  function renderPagination(totalCount, page, pageSize) {
+    if (!paginationNav) return;
+
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    currentPage = page;
+
+    if (totalPages <= 1) {
+      paginationNav.innerHTML = '';
+      return;
     }
-    renderCars(sorted);
+
+    const windowStart = Math.max(1, Math.min(page - 2, totalPages - 4));
+    const windowEnd = Math.min(totalPages, windowStart + 4);
+
+    const buttons = [`<button type="button" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="Предыдущая страница">←</button>`];
+    for (let p = windowStart; p <= windowEnd; p++) {
+      buttons.push(`<button type="button" data-page="${p}" class="${p === page ? 'active' : ''}">${p}</button>`);
+    }
+    buttons.push(`<button type="button" data-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''} aria-label="Следующая страница">→</button>`);
+
+    paginationNav.innerHTML = buttons.join('');
   }
 
   function buildQueryParams() {
@@ -1688,6 +1702,10 @@
     if (filterState.engineVolume !== null) params.set('engineVolume', filterState.engineVolume);
     if (filterState.drive) params.set('drive', filterState.drive);
     if (filterState.category) params.set('category', filterState.category);
+    const sortMode = document.getElementById('sortSelect').value;
+    if (sortMode) params.set('sortBy', sortMode);
+    params.set('page', String(currentPage));
+    params.set('pageSize', String(PAGE_SIZE));
     return params;
   }
 
@@ -1697,8 +1715,11 @@
       const params = buildQueryParams();
       const response = await fetch(`${API_BASE}/cars?${params.toString()}`);
       if (!response.ok) throw new Error('Не удалось загрузить объявления.');
-      lastCars = await response.json();
-      applySortAndRender(lastCars);
+      const data = await response.json();
+      lastCars = data.items || [];
+      renderCars(lastCars);
+      renderPagination(data.totalCount || 0, data.page || currentPage, data.pageSize || PAGE_SIZE);
+      listingsCount.textContent = `Найдено ${data.totalCount || 0} ${data.totalCount === 1 ? 'автомобиль' : 'автомобилей'}`;
     } catch (error) {
       listingsCount.textContent = 'Не удалось загрузить объявления';
       listingsGrid.innerHTML = `
@@ -1707,6 +1728,17 @@
           <span>${escapeHtml(error.message || 'Попробуйте обновить страницу позже.')}</span>
         </div>`;
     }
+  }
+
+  if (paginationNav) {
+    paginationNav.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-page]');
+      if (!button || button.disabled) return;
+      const page = Number(button.dataset.page);
+      if (!Number.isFinite(page) || page < 1) return;
+      currentPage = page;
+      fetchCars();
+    });
   }
 
   // Заполняет select новыми опциями, стараясь сохранить текущее выбранное значение
@@ -1791,6 +1823,7 @@
     document.getElementById('searchCity').value = filterState.city;
     document.getElementById('priceFrom').value = filterState.priceFrom ?? '';
     document.getElementById('priceTo').value = filterState.priceTo ?? '';
+    currentPage = 1;
     fetchCars();
   }
 
@@ -1803,6 +1836,7 @@
     document.getElementById('filterCity').value = filterState.city;
     document.getElementById('filterPriceFrom').value = filterState.priceFrom ?? '';
     document.getElementById('filterPriceTo').value = filterState.priceTo ?? '';
+    currentPage = 1;
     fetchCars();
   });
 
@@ -1818,6 +1852,7 @@
     filterState.city = '';
     filterState.priceFrom = null;
     filterState.priceTo = null;
+    currentPage = 1;
     fetchCars();
   });
 
@@ -1852,6 +1887,7 @@
     document.getElementById('searchCity').value = '';
     document.getElementById('priceFrom').value = '';
     document.getElementById('priceTo').value = '';
+    currentPage = 1;
     fetchCars();
   });
 
@@ -1863,11 +1899,15 @@
       document.querySelectorAll('#categoriesGrid .category-card').forEach((c) => c.classList.remove('active'));
       filterState.category = alreadyActive ? '' : card.dataset.category;
       if (!alreadyActive) card.classList.add('active');
+      currentPage = 1;
       fetchCars();
     });
   });
 
-  document.getElementById('sortSelect').addEventListener('change', () => applySortAndRender(lastCars));
+  document.getElementById('sortSelect').addEventListener('change', () => {
+    currentPage = 1;
+    fetchCars();
+  });
 
   populateYearSelects();
   loadFilterOptions();

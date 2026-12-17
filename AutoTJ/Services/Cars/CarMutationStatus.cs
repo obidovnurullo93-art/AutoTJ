@@ -5,5 +5,6 @@ public enum CarMutationStatus
     Success,
     NotFound,
     Forbidden,
-    HasRelatedMessages
+    HasRelatedMessages,
+    InvalidStatus
 }

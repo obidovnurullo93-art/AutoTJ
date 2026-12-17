@@ -40,18 +40,10 @@ public class JwtService : IJwtService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
-        // Единственный администратор сайта определяется по email из конфигурации
-        // (Smtp:AdminEmail) — при каждом логине/регистрации проверяем и, если нужно,
-        // выдаём роль Admin, чтобы доступ к /api/contact (GetAll/MarkAsRead) появился
-        // автоматически, без отдельной админки для управления ролями.
-        var adminEmail = _configuration["Smtp:AdminEmail"];
-        if (!string.IsNullOrWhiteSpace(adminEmail)
-            && string.Equals(user.Email, adminEmail, StringComparison.OrdinalIgnoreCase)
-            && !await _userManager.IsInRoleAsync(user, "Admin"))
-        {
-            await _userManager.AddToRoleAsync(user, "Admin");
-        }
-
+        // Роль Admin не назначается здесь: выдача роли "на каждом логине по email"
+        // позволяла бы любому, кто зарегистрируется с адресом из Smtp:AdminEmail,
+        // самостоятельно получить права администратора. Единственное безопасное
+        // назначение — одноразовый бутстрап при старте приложения, см. Program.cs.
         var roles = await _userManager.GetRolesAsync(user);
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 

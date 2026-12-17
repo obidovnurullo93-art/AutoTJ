@@ -1,6 +1,8 @@
-using System.Security.Claims;
+using AutoTJ.DTOs;
 using AutoTJ.DTOs.Cars;
+using AutoTJ.Extensions;
 using AutoTJ.Services.Cars;
+using AutoTJ.Services.Uploads;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -11,12 +13,8 @@ namespace AutoTJ.Controllers;
 [Route("api/cars")]
 public class CarsController : ControllerBase
 {
-    private static readonly Dictionary<string, string> AllowedImageExtensionsByContentType = new()
-    {
-        ["image/jpeg"] = ".jpg",
-        ["image/png"] = ".png",
-        ["image/webp"] = ".webp"
-    };
+    private static readonly IReadOnlyDictionary<string, string> AllowedImageExtensionsByContentType =
+        UploadedFileStorage.ImageExtensionsByContentType;
 
     private const long MaxImageSizeBytes = 10 * 1024 * 1024;
     private const int MaxImageCount = 8;
@@ -32,7 +30,7 @@ public class CarsController : ControllerBase
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<IReadOnlyCollection<CarResponseDto>>> GetAll(
+    public async Task<ActionResult<PagedResult<CarResponseDto>>> GetAll(
         [FromQuery] CarSearchQuery query,
         CancellationToken cancellationToken)
     {
@@ -70,7 +68,7 @@ public class CarsController : ControllerBase
     public async Task<ActionResult<IReadOnlyCollection<CarResponseDto>>> GetMy(
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -108,7 +106,7 @@ public class CarsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -161,7 +159,6 @@ public class CarsController : ControllerBase
         }
 
         var uploadsDirectory = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", "cars");
-        Directory.CreateDirectory(uploadsDirectory);
 
         var urls = new List<string>();
         try
@@ -169,13 +166,9 @@ public class CarsController : ControllerBase
             foreach (var file in files)
             {
                 var extension = AllowedImageExtensionsByContentType[file.ContentType];
-                var fileName = $"{Guid.NewGuid()}{extension}";
-                var filePath = Path.Combine(uploadsDirectory, fileName);
+                var fileName = await UploadedFileStorage.SaveAsync(file, uploadsDirectory, extension, cancellationToken);
 
-                await using var stream = new FileStream(filePath, FileMode.Create);
-                await file.CopyToAsync(stream, cancellationToken);
-
-                urls.Add($"/uploads/cars/{fileName}");
+                urls.Add($"{UploadedFileStorage.CarImagesUrlPrefix}{fileName}");
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -192,7 +185,7 @@ public class CarsController : ControllerBase
         CreateCarDto dto,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -216,7 +209,7 @@ public class CarsController : ControllerBase
         UpdateCarDto dto,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -252,7 +245,7 @@ public class CarsController : ControllerBase
         UpdateCarStatusDto dto,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -265,6 +258,7 @@ public class CarsController : ControllerBase
             {
                 CarMutationStatus.NotFound => NotFound(),
                 CarMutationStatus.Forbidden => Forbid(),
+                CarMutationStatus.InvalidStatus => BadRequest(new { message = "Недопустимый статус объявления." }),
                 _ => Ok(result.Car)
             };
         }
@@ -280,16 +274,24 @@ public class CarsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        if (!TryGetCurrentUserId(out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
         try
         {
-            var status = await _carService.DeleteAsync(userId, id, cancellationToken);
+            var result = await _carService.DeleteAsync(userId, id, cancellationToken);
 
-            return status switch
+            if (result.Status == CarMutationStatus.Success)
+            {
+                // Файлы удаляем с диска только после того, как объявление уже успешно
+                // удалено из базы — иначе при сбое сохранения мы бы потеряли фото,
+                // на которые всё ещё ссылается существующая запись.
+                DeletePhysicalCarImages(result.RemovedImageUrls);
+            }
+
+            return result.Status switch
             {
                 CarMutationStatus.NotFound => NotFound(),
                 CarMutationStatus.Forbidden => Forbid(),
@@ -303,14 +305,6 @@ public class CarsController : ControllerBase
         }
     }
 
-    private bool TryGetCurrentUserId(out Guid userId)
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
-
-        return Guid.TryParse(value, out userId);
-    }
-
     private void DeletePhysicalCarImages(IReadOnlyCollection<string>? imageUrls)
     {
         if (imageUrls is null || imageUrls.Count == 0)
@@ -320,27 +314,14 @@ public class CarsController : ControllerBase
 
         foreach (var url in imageUrls)
         {
-            if (string.IsNullOrWhiteSpace(url) || !url.StartsWith("/uploads/cars/", StringComparison.OrdinalIgnoreCase))
+            if (UploadedFileStorage.TryResolvePhysicalPath(
+                    url,
+                    UploadedFileStorage.CarImagesUrlPrefix,
+                    AllowedImageExtensionsByContentType.Values.ToArray(),
+                    _webHostEnvironment.WebRootPath,
+                    out var fullPath))
             {
-                // Внешние или нестандартные ссылки на диске не храним — пропускаем.
-                continue;
-            }
-
-            var relative = url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-            var path = Path.Combine(_webHostEnvironment.WebRootPath, relative);
-
-            if (!System.IO.File.Exists(path))
-            {
-                continue;
-            }
-
-            try
-            {
-                System.IO.File.Delete(path);
-            }
-            catch (IOException)
-            {
-                // Файл может быть временно занят — это не критично для сохранения объявления.
+                UploadedFileStorage.DeleteIfExists(fullPath);
             }
         }
     }

@@ -1,4 +1,5 @@
 using AutoTJ.Data;
+using AutoTJ.DTOs;
 using AutoTJ.DTOs.Cars;
 using AutoTJ.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,7 @@ public class CarRepository : ICarRepository
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyCollection<Car>> GetPublishedAsync(
+    public async Task<PagedResult<Car>> GetPublishedAsync(
         CarSearchQuery query,
         CancellationToken cancellationToken)
     {
@@ -115,21 +116,36 @@ public class CarRepository : ICarRepository
             cars = cars.Where(car => car.BodyType == query.BodyType);
         }
 
-        var results = await cars
-            .OrderByDescending(car => car.CreatedAt)
-            .ToListAsync(cancellationToken);
+        cars = ApplySort(cars, query.SortBy);
 
-        // Свободный текстовый поиск применяется уже к данным, выбранным из БД (после
-        // всех остальных SQL-фильтров выше): он должен понимать русский, английский и
-        // таджикский варианты написания марки/модели (транслитерация и алиасы), что
-        // невозможно корректно выразить как SQL-условие — см. CarSearchMatcher.
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            results = CarSearchMatcher.Filter(results, query.Search).ToList();
+            // Свободный текстовый поиск понимает русский, английский и таджикский
+            // варианты написания марки/модели (транслитерация и алиасы), что невозможно
+            // корректно выразить как SQL-условие — см. CarSearchMatcher. Он применяется
+            // к данным, уже отфильтрованным и отсортированным по всем остальным условиям
+            // выше, а Skip/Take в этом случае неизбежно выполняются уже в памяти.
+            var matched = CarSearchMatcher.Filter(await cars.ToListAsync(cancellationToken), query.Search).ToList();
+            var page = matched.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToList();
+
+            return new PagedResult<Car> { Items = page, TotalCount = matched.Count, Page = query.Page, PageSize = query.PageSize };
         }
 
-        return results;
+        var totalCount = await cars.CountAsync(cancellationToken);
+        var items = await cars
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<Car> { Items = items, TotalCount = totalCount, Page = query.Page, PageSize = query.PageSize };
     }
+
+    private static IQueryable<Car> ApplySort(IQueryable<Car> cars, string? sortBy) => sortBy switch
+    {
+        "cheap" => cars.OrderBy(car => car.Price),
+        "expensive" => cars.OrderByDescending(car => car.Price),
+        _ => cars.OrderByDescending(car => car.CreatedAt)
+    };
 
     public async Task<IReadOnlyCollection<string>> GetDistinctBrandsAsync(CancellationToken cancellationToken)
     {
@@ -211,6 +227,11 @@ public class CarRepository : ICarRepository
         return await _dbContext.Cars
             .Include(car => car.Images)
             .FirstOrDefaultAsync(car => car.Id == id, cancellationToken);
+    }
+
+    public Task<bool> HasRelatedMessagesAsync(Guid carId, CancellationToken cancellationToken)
+    {
+        return _dbContext.Messages.AnyAsync(message => message.CarId == carId, cancellationToken);
     }
 
     public async Task IncrementViewCountAsync(Guid id, CancellationToken cancellationToken)

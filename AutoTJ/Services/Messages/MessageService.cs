@@ -2,8 +2,10 @@ using AutoTJ.DTOs.Messages;
 using AutoTJ.Entities;
 using AutoTJ.Hubs;
 using AutoTJ.Repositories;
+using AutoTJ.Services.Uploads;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 
 namespace AutoTJ.Services.Messages;
 
@@ -45,16 +47,12 @@ public class MessageService : IMessageService
             .GroupBy(message => (message.CarId, OtherUserId: message.SenderId == userId ? message.ReceiverId : message.SenderId))
             .ToArray();
 
-        var otherUserIds = groups.Select(group => group.Key.OtherUserId).Distinct();
-        var otherUsers = new Dictionary<Guid, User>();
-        foreach (var otherUserId in otherUserIds)
-        {
-            var user = await _userManager.FindByIdAsync(otherUserId.ToString());
-            if (user is not null)
-            {
-                otherUsers[otherUserId] = user;
-            }
-        }
+        // Один запрос на всех собеседников сразу, вместо FindByIdAsync в цикле по
+        // каждому диалогу (N+1 запросов к базе при большом количестве переписок).
+        var otherUserIds = groups.Select(group => group.Key.OtherUserId).Distinct().ToArray();
+        var otherUsers = await _userManager.Users
+            .Where(user => otherUserIds.Contains(user.Id))
+            .ToDictionaryAsync(user => user.Id, cancellationToken);
 
         return groups
             .Select(group =>
@@ -163,6 +161,16 @@ public class MessageService : IMessageService
                     return MessageMutationResult.Invalid("Прикрепите хотя бы одну фотографию.");
                 }
 
+                // Ссылки на вложения должны указывать только на файлы, реально сохранённые
+                // через /api/messages/attachments (по формату URL, см. UploadedFileStorage) —
+                // иначе клиент мог бы подсунуть произвольный путь, который позже кто-то
+                // попробует удалить/прочитать как вложение сообщения.
+                if (imageUrls.Any(url => !UploadedFileStorage.IsValidUploadUrl(
+                        url, UploadedFileStorage.MessageImagesUrlPrefix, UploadedFileStorage.ImageExtensionsByContentType.Values.ToArray())))
+                {
+                    return MessageMutationResult.Invalid("Недопустимая ссылка на вложение.");
+                }
+
                 // Фото можно отправить вместе с подписью (одновременная отправка текста
                 // и фотографии одним сообщением) — текст необязателен.
                 message.Text = dto.Text?.Trim() ?? string.Empty;
@@ -179,6 +187,12 @@ public class MessageService : IMessageService
                 if (voiceUrl is null)
                 {
                     return MessageMutationResult.Invalid("Голосовое сообщение не загружено.");
+                }
+
+                if (!UploadedFileStorage.IsValidUploadUrl(
+                        voiceUrl, UploadedFileStorage.MessageVoiceUrlPrefix, UploadedFileStorage.AudioExtensionsByContentType.Values.ToArray()))
+                {
+                    return MessageMutationResult.Invalid("Недопустимая ссылка на вложение.");
                 }
 
                 message.Attachments.Add(new MessageAttachment { Url = voiceUrl.Trim() });
